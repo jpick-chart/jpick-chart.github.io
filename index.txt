@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>울림판 주간 차트</title>
+<meta name="claude:search" content="일본 J-pop, 보컬로이드, 애니메이션 OST, 우타이테 인기곡을 일간·주간·월간·연간 순위로 모아 보여 주는 음악 차트 시제품입니다. 곡 제목과 가수는 한국어로 옮기고 원래 일본어 표기를 작게 함께 보여 주며, 조회수 구간 필터와 조회수가 급증한 곡의 HOT 표시, 기업·개인 유튜브 채널 구독자 순위가 있습니다. 첫 화면에는 인기곡 카드가 차례로 넘어가는 슬라이드와 흘러가는 썸네일 띠가 있어요. 멜론 차트나 오리콘 같은 음원 순위 사이트와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1016);--ink:light-dark(#1b1420,#f6eef2);--mute:light-dark(#6b6070,#b9aab4);--line:light-dark(#eee4ea,#33242d);--soft:light-dark(#fff1f4,#2a1820);--jpop:#e8355a;--vocaloid:#0f9e99;--anime:#3563d8;--utaite:#d9480f;--subs:#5f3dc4;--new:#e8355a;--acc:var(--jpop);--hero:#ff4f6d;--hot:#ff3b1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-cat=vocaloid]{--acc:var(--vocaloid)}body[data-cat=anime]{--acc:var(--anime)}body[data-cat=utaite]{--acc:var(--utaite)}body[data-cat=subs]{--acc:var(--subs)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.ja{font-family:"M PLUS Rounded 1c","Noto Sans KR",sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--hero);color:#fff}
+header.band{padding-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(18px,3vw,32px)}
+.logo{font-family:Jua,sans-serif;font-size:26px;display:flex;align-items:center;gap:10px}
+.logo svg{width:34px;height:34px}
+.proto{background:#fff;color:#c8213f;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,52px);align-items:center}
+.hero h1{font-size:clamp(30px,4.6vw,50px)}
+.hero p{max-width:34em;margin:14px 0 0;font-size:17px}
+.figs{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px}
+.figs b{display:block;font-family:Jua,sans-serif;font-size:clamp(28px,3.6vw,42px);font-weight:400;line-height:1}
+.figs span{font-size:14px}
+/* featured slider */
+.feat{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;box-shadow:0 18px 40px rgba(80,0,20,.28)}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;position:relative;aspect-ratio:16/9;text-decoration:none;color:#fff;display:block}
+.slide .th{position:absolute;inset:0;border-radius:0}.slide .ph{align-items:flex-start;padding-top:16%}
+.slide .cap{position:absolute;inset:auto 0 0 0;padding:44px 18px 16px;background:linear-gradient(transparent,rgba(10,4,8,.82));display:flex;flex-direction:column;gap:2px}
+.slide .chip{align-self:flex-start;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--c);color:#fff}
+.slide .st{font-family:Jua,sans-serif;font-size:clamp(22px,3vw,32px);line-height:1.1}
+.slide .sa{font-size:15px;opacity:.92}
+.fctl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fctl button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;min-width:44px;height:44px;padding:0 14px;cursor:pointer;font-weight:700}
+.fctl button:hover{background:rgba(255,255,255,.34)}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-left:4px}
+.dots button{min-width:0;width:24px;height:24px;padding:0;background:none;display:grid;place-items:center}
+.dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45)}
+.dots button[aria-current=true]::before{background:#fff;width:20px;border-radius:5px}
+/* marquee */
+.strip{background:var(--hero);padding:6px 0 26px;overflow:hidden}
+.track{display:flex;gap:12px;width:max-content;padding-left:12px}
+.tile{flex:none;width:190px;text-decoration:none;color:#fff}
+.tile .th{aspect-ratio:16/9;border-radius:10px}
+.tile span{display:block;font-size:14px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:no-preference){.strip.run .track{animation:roll 70s linear infinite}.strip.run:hover .track,.strip.run:focus-within .track{animation-play-state:paused}}
+@keyframes roll{to{transform:translateX(-50%)}}
+.strip:not(.run){overflow-x:auto}
+/* thumbnail + placeholder */
+.th{position:relative;display:block;overflow:hidden;background:var(--g);border-radius:8px}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:flex;align-items:flex-end;padding:8%;color:#fff;font-family:Jua,sans-serif;line-height:1.1}
+.ph b{font-weight:400;font-size:var(--fs,15px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.ph i{position:absolute;right:7%;top:9%;width:22%;max-width:46px;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.9)}
+.ph i::after{content:"";position:absolute;left:40%;top:30%;border-left:12px solid var(--c0);border-top:8px solid transparent;border-bottom:8px solid transparent;transform:scale(var(--ps,1));transform-origin:0 50%}
+.ph u{position:absolute;left:8%;top:9%;text-decoration:none;font-family:"Noto Sans KR",sans-serif;font-size:12px;font-weight:700;background:rgba(0,0,0,.28);border-radius:5px;padding:1px 6px}
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+nav button{font-family:Jua,sans-serif;font-size:19px;border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap;flex:none}
+nav button[aria-selected=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.slides a:focus-visible,.fctl button:focus-visible,.tile:focus-visible{outline-color:#fff}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.head h2{font-size:clamp(28px,3.6vw,40px)}
+.head p{margin:6px 0 0;color:var(--mute);max-width:52em}
+.per{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.per button{border:2px solid var(--acc);background:none;color:var(--acc);border-radius:10px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer}
+.per button[aria-pressed=true]{background:var(--acc);color:#fff}
+.per button.none{border-style:dashed;opacity:.7}
+.per button small{font-weight:400;font-size:13px;margin-left:4px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.ctl input[type=search],.ctl select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 12px}
+.ctl input[type=search]{width:230px}
+.ctl label.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;cursor:pointer}
+.ctl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.rule{background:var(--soft);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+details.rule summary{cursor:pointer;font-weight:700;min-height:28px}
+details.rule ul{margin:8px 0 4px;padding-left:20px}
+.hot{display:inline-block;background:var(--hot);color:#fff;font-weight:800;font-size:12px;border-radius:5px;padding:1px 6px;vertical-align:3px;margin-left:6px;letter-spacing:.02em}
+ol.list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:2.6em 3.6em 168px minmax(0,1fr) 8.5em;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.row>.tlink{display:block}.row .th{aspect-ratio:16/9}
+.rk{font-family:Jua,sans-serif;font-size:32px;line-height:1;text-align:right}
+.dl{font-size:14px;font-weight:700;padding-top:6px}
+.up{color:#e0294a}.dn{color:#3a76d8}.nw{color:#fff;background:var(--acc);border-radius:6px;padding:2px 7px}.re{color:var(--acc)}.eq{color:var(--mute)}
+.tt{font-size:19px;font-weight:800;line-height:1.3}
+.tt a{text-decoration:none}.tt a:hover{text-decoration:underline}
+.oj{font-size:13px;color:var(--mute);margin-top:1px}
+.ar{font-size:15px;margin-top:4px}
+.ar .oj{display:inline;margin-left:6px}
+.in{margin:8px 0 0;font-size:16px;max-width:62ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tags span{font-size:13px;background:var(--soft);border-radius:6px;padding:2px 8px}
+.tags span.hr{background:var(--hot);color:#fff;font-weight:700}
+.nums{text-align:right;font-size:14px;color:var(--mute)}
+.nums b{display:block;font-size:20px;color:var(--ink)}
+.nums div+div{margin-top:6px}
+.miss{color:var(--mute)}
+.empty{padding:34px 20px;color:var(--mute);background:var(--soft);border-radius:14px;text-align:center}
+.empty b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:24px;color:var(--ink);margin-bottom:6px}
+.newgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{border-radius:14px;background:var(--soft);display:flex;flex-direction:column;overflow:hidden}
+.card .th{aspect-ratio:16/9;border-radius:0}
+.card .bd{padding:12px 14px 16px;display:flex;flex-direction:column;gap:2px}
+.card .k{font-size:13px;font-weight:700;color:#fff;align-self:flex-start;border-radius:6px;padding:2px 8px;background:var(--c)}
+.card .tt{font-size:18px;margin-top:4px}
+.card .d{font-size:14px;color:var(--mute)}
+.sub{display:grid;grid-template-columns:2.6em 52px minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Jua,sans-serif;font-size:22px;background:var(--c)}
+.sub .nm{font-weight:800;font-size:18px;line-height:1.3}
+.sub .ty{font-size:13px;font-weight:700;color:var(--c)}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) 5.6em;gap:10px;align-items:center}
+.sbar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.sbar .f{height:100%;border-radius:7px;background:var(--c)}
+.sbar b{text-align:right;font-size:17px}
+dialog#pl{border:0;border-radius:16px;padding:0;width:min(960px,94vw);background:var(--bg);color:var(--ink)}dialog#pl::backdrop{background:rgba(10,4,8,.78)}.plh{display:flex;justify-content:space-between;gap:12px;align-items:start;padding:14px 16px}.plt{font-family:Jua,sans-serif;font-size:22px;line-height:1.2}.pla{font-size:14px;color:var(--mute)}#plc{border:0;background:var(--soft);border-radius:999px;width:44px;height:44px;cursor:pointer;font-size:18px;flex:none}.plbox{aspect-ratio:16/9;background:#000}.plbox iframe{width:100%;height:100%;border:0;display:block}.pln{font-size:14px;color:var(--mute);margin:0;padding:10px 16px 14px}
+footer.band{background:var(--soft)}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+footer h3{font-size:24px;margin-bottom:10px}
+footer p,footer li{font-size:15px;margin:0 0 8px}
+footer ul{padding-left:18px;margin:0}
+footer code{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:2.4em 3.2em 128px minmax(0,1fr)}.row .nums{grid-column:4;text-align:left;display:flex;gap:16px;flex-wrap:wrap}.row .nums div+div{margin:0}.row .nums b{display:inline;font-size:16px;margin-right:4px}}
+@media(max-width:600px){.row{grid-template-columns:2em 112px minmax(0,1fr);gap:6px 12px}.rk{font-size:24px;grid-row:span 3}.row>.tlink,.row>.th{grid-row:span 3}.dl{grid-column:3;padding:0;order:-1}.row>div.info{grid-column:3}.row .nums{grid-column:3}.in{display:none}.ctl input[type=search]{width:100%}.ctl{width:100%}.sub{grid-template-columns:2em 44px minmax(0,1fr)}.av{width:44px;height:44px;font-size:18px}.sbar{grid-column:2/4}.tile{width:150px}}
+@media(prefers-reduced-motion:no-preference){.slides{scroll-behavior:smooth}.sbar .f{transition:width .4s ease}}
+</style>
+</head>
+<body data-cat="jpop">
+
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#fff"/><rect x="8" y="15" width="3.5" height="9" rx="1.7" fill="#ff4f6d"/><rect x="13.5" y="9" width="3.5" height="15" rx="1.7" fill="#ff4f6d"/><rect x="19" y="12" width="3.5" height="12" rx="1.7" fill="#12b3ad"/><rect x="24.5" y="17" width="3.5" height="7" rx="1.7" fill="#12b3ad"/></svg>울림판</div>
+   <span class="proto">시제품 · <span id="checked"></span> 확인</span>
+  </div>
+  <div class="hero">
+   <div>
+    <h1 id="h1">이번 주 일본 유튜브 1위는 「예스! 도쿄」, 보컬로이드 1위는 「언노운 마더구스」</h1>
+    <p>J-pop, 보컬로이드, 애니 OST, 우타이테 인기곡을 일간부터 연간까지 한곳에 모았습니다. 제목은 한국어로 옮기고 원래 일본어 표기를 작게 함께 적었어요.</p>
+    <div class="figs" id="figs"></div>
+   </div>
+   <section class="feat" aria-roledescription="슬라이드" aria-label="지금 인기곡">
+    <div class="slides" id="slides" tabindex="0"></div>
+    <div class="fctl">
+     <button type="button" id="prev" aria-label="이전 곡">◀</button>
+     <button type="button" id="play" aria-pressed="false">멈춤</button>
+     <button type="button" id="next" aria-label="다음 곡">▶</button>
+     <div class="dots" id="dots" aria-label="슬라이드 고르기"></div>
+    </div>
+   </section>
+  </div>
+ </div>
+</header>
+<div class="strip" id="strip" role="region" aria-label="인기곡 썸네일 모음"><div class="track" id="track"></div></div>
+
+<nav class="tabs" aria-label="카테고리 고르기">
+ <div class="wrap" role="tablist" id="tabs"></div>
+</nav>
+
+<main class="band">
+ <div class="wrap">
+  <div class="head"><div><h2 id="ttl"></h2><p id="sub"></p></div></div>
+  <div class="per" id="per" aria-label="기간 고르기"></div>
+  <div class="ctl" id="ctl">
+   <input type="search" id="q" placeholder="곡명·가수 검색 (한국어·일본어)" aria-label="곡명이나 가수 검색">
+   <select id="sort" aria-label="정렬"></select>
+   <div class="chips" id="chips" aria-label="조회수 구간"></div>
+   <label class="chk" id="hotWrap"><input type="checkbox" id="onlyHot">HOT만</label>
+   <label class="chk" id="newWrap"><input type="checkbox" id="onlyNew">최근 2주 신곡만</label>
+  </div>
+  <details class="rule" id="rule"><summary>HOT 표시는 이렇게 붙여요</summary>
+   <ul>
+    <li>이번 주 조회수가 누적 조회수의 30% 이상일 때</li>
+    <li>공개 30일 안의 곡이 하루 평균 10만 회 넘게 재생됐을 때</li>
+    <li>지난주보다 5계단 넘게 올랐을 때 (지난주 순위가 있는 차트만)</li>
+    <li>보컬로이드 일간 조회수 증가 순위 3위 안일 때</li>
+   </ul>
+   곡마다 어떤 조건으로 붙었는지 빨간 태그에 적어 뒀어요.
+  </details>
+  <div id="out"></div>
+ </div>
+</main>
+
+<footer class="band" id="about">
+ <div class="wrap cols">
+  <div>
+   <h3>업데이트 방식</h3>
+   <p>울림판은 순위를 정기적으로 새로 고치는 것을 전제로 만든 시제품입니다. 지금 들어 있는 조회수는 <span id="checked2"></span>에 유튜브 공식 영상 페이지에서 직접 읽은 값이고, 유튜브가 보여 주는 대로 반올림돼 있어요.</p>
+   <p>실제 서비스로 만든다면 운영자 본인의 키로 YouTube Data API를 불러 조회수를 매일 받아 두고, 전날·지난주·지난달 값과 비교해 기간별 증가량 순위를 직접 계산하게 됩니다.</p>
+   <p>모든 곡과 채널 정보는 <code>chart-data</code>라는 JSON 블록 하나에 들어 있어, 갱신할 때 이 블록만 바꾸면 됩니다.</p>
+  </div>
+  <div>
+   <h3>순위 기준과 출처</h3>
+   <ul id="src"></ul>
+  </div>
+  <div>
+   <h3>시제품이라 비어 있는 부분</h3>
+   <ul>
+    <li>J-pop과 애니 OST의 일간·월간, 우타이테의 일간·월간·연간 순위는 믿을 만한 공개 자료를 찾지 못해 비워 뒀어요.</li>
+    <li>보카로드는 조회수 증가 수치를 공개하지 않아 보컬로이드 일간·월간은 순위만 있습니다.</li>
+    <li>한국어 제목과 가수 이름은 울림판이 직접 옮긴 것이라 공식 한국어 표기와 다를 수 있어요.</li>
+    <li>구독자 순위의 기업·개인 구분은 집계 사이트의 분류를 바탕으로 울림판이 정했습니다. 두 목록에 모두 있는 채널은 우타이테로 묶었어요.</li>
+    <li>썸네일은 유튜브에서 바로 불러옵니다. 니코니코 영상과 썸네일이 안 열리는 영상은 곡 제목을 넣은 색깔 카드로 보여 줘요.</li><li>곡을 누르면 사이트 안에서 영상이 재생돼요. 올린 쪽이 다른 사이트 재생을 막아 둔 영상은 유튜브에서 보기 링크로 열어 주세요.</li>
+    <li>날짜 앞의 약은 유튜브에 몇 달 전, 몇 년 전으로만 나와 대략 계산한 날짜라는 뜻입니다.</li>
+   </ul>
+  </div>
+ </div>
+</footer>
+
+<dialog id="pl" aria-labelledby="plt"><div class="plh"><div><div id="plt" class="plt"></div><div id="pla" class="pla"></div></div><button type="button" id="plc" aria-label="닫기">✕</button></div><div id="plbox" class="plbox"></div><p class="pln">영상이 열리지 않으면 올린 쪽이 다른 사이트 재생을 막아 둔 경우예요. <a id="plx" href="#" target="_blank" rel="noopener">유튜브에서 보기</a></p></dialog>
+<script type="application/json" id="chart-data">{"site":"울림판","checkedAt":"2026-12-16","newWindowDays":14,"sources":[{"k":"J-pop 주간","v":"Soundcharts 「YouTube Charts - Japan」 주간 순위 (12월 14일 주). 해외 아티스트는 뺐어요."},{"k":"J-pop 연간","v":"YouTube 2026 일본 인기곡(Top Songs) 발표"},{"k":"보컬로이드 일간·월간","v":"보카로드(Vocaloard) 유튜브 조회수 증가 순위"},{"k":"보컬로이드 주간·연간","v":"Billboard JAPAN 니코니코 VOCALOID SONGS (주간 12월 16일 발표, 2026 연간)"},{"k":"애니 OST","v":"Billboard JAPAN Hot Animation (주간 12월 16일 발표, 2026 연간)"},{"k":"우타이테 주간","v":"주간 니코니코 歌ってみた 랭킹 937회 (12월 15일 발표)"},{"k":"우타이테 역대·구독자","v":"achikochi 유튜브 채널·영상 집계 (12월 13일·16일)"},{"k":"조회수","v":"각 곡의 유튜브 공식 영상 페이지에서 12월 16일 직접 확인"}],"videos":{"KsHKaP50FBE":{"yt":"KsHKaP50FBE","tko":"예스! 도쿄","tja":"Yes! 東京","ako":"에비단","aja":"EBiDAN","views":141000000,"rel":"2026-07-02","approx":false,"isNew":false,"intro":"여러 남성 그룹이 함께 부른 에비단의 단체곡입니다. 7월에 공개됐는데도 이번 주 주간 조회수 920만 회로 1위를 지켰어요.","th":false},"ZVUxJsPfoX8":{"yt":"ZVUxJsPfoX8","tko":"너무 좋아서 멸!","tja":"好きすぎて滅！","ako":"밀크","aja":"M!LK","views":154000000,"rel":"2025-10-27","approx":false,"isNew":false,"intro":"밀크의 대표곡으로 올해 일본 유튜브 연간 순위 1위에 오른 노래입니다. 공개된 지 1년이 넘었지만 지금도 매주 400만 회 넘게 재생돼요.","th":false},"Gu1R9xNW7jM":{"yt":"Gu1R9xNW7jM","tko":"매듭","tja":"結び","ako":"아유무 이마즈","aja":"Ayumu Imazu","views":10000000,"rel":"2026-10-02","approx":false,"isNew":false,"intro":"아유무 이마즈의 10월 곡입니다. 누적 1,000만 회 가운데 360만 회가 이번 한 주에 나올 만큼 요즘 가장 빠르게 오르는 곡이에요.","th":false},"F8YyP5wtvVw":{"yt":"F8YyP5wtvVw","tko":"댓츠! 초상","tja":"ザッツ！超常","ako":"밀크","aja":"M!LK","views":40000000,"rel":"2026-10-26","approx":false,"isNew":false,"intro":"애니메이션 「초순! 초조 선배」의 오프닝 곡입니다. 링크는 밀크 공식 채널의 댄스 퍼포먼스 영상이에요.","note":"공식 댄스 퍼포먼스 영상","tie":"애니 「초순! 초조 선배」 오프닝","th":false},"tpFDnOnOdSQ":{"yt":"tpFDnOnOdSQ","tko":"폭렬 사랑해","tja":"爆裂愛してる","ako":"밀크","aja":"M!LK","views":106000000,"rel":"2026-02-18","approx":false,"isNew":false,"intro":"2월에 싱글로 나온 곡으로 누적 1억 회를 넘겼습니다. 이 곡 덕분에 밀크는 이번 주 상위 20위 안에 네 곡을 올렸어요.","th":false},"Y7FBXiPpfDo":{"yt":"Y7FBXiPpfDo","tko":"고백","tja":"告白","ako":"아유무 이마즈","aja":"Ayumu Imazu","views":3200000,"rel":"2026-12-04","approx":true,"isNew":true,"intro":"아유무 이마즈가 「매듭」에 이어 내놓은 신곡입니다. 공개 2주도 안 돼 주간 8위로 바로 들어왔어요.","th":false},"Qkfdl-udUxA":{"yt":"Qkfdl-udUxA","tko":"Dance on Christmas","tja":"Dance on Christmas","ako":"비퍼스트","aja":"BE:FIRST","views":2600000,"rel":"2026-12-06","approx":true,"isNew":true,"intro":"비퍼스트 데뷔 5주년 기획으로 나온 크리스마스 곡입니다. 연말 분위기를 타고 공개 열흘 만에 주간 9위에 올랐어요.","th":false},"JfgOjtq440o":{"yt":"JfgOjtq440o","tko":"크리스마스 송","tja":"クリスマスソング","ako":"백넘버","aja":"back number","views":116000000,"rel":"2015-11-18","approx":false,"isNew":false,"intro":"해마다 12월이면 다시 차트에 돌아오는 백넘버의 겨울 노래입니다. 10년 가까이 된 곡이 올해도 주간 10위 안에 들었어요.","th":false},"JwmGruvGt_I":{"yt":"JwmGruvGt_I","tko":"주름진 행복","tja":"しわあわせ","ako":"바운디","aja":"Vaundy","views":39000000,"rel":"2021","approx":true,"isNew":false,"intro":"바운디가 5년쯤 전에 낸 곡으로, 꾸준히 재생되며 이번 주에도 상위권에 남았습니다.","th":false},"JpIw7rSLRqc":{"yt":"JpIw7rSLRqc","tko":"시공을 넘어 유니버스","tja":"時空超えてユニバース","ako":"밀크","aja":"M!LK","views":55000000,"rel":"2026-09-07","approx":false,"isNew":false,"intro":"9월에 나온 밀크의 또 다른 인기곡입니다. 석 달 만에 누적 5,500만 회를 모았어요.","th":false},"wGbzuPMRGGU":{"yt":"wGbzuPMRGGU","tko":"에버그린","tja":"エバーグリーン","ako":"히게단","aja":"Official髭男dism","views":5400000,"rel":"2026-12-02","approx":true,"isNew":true,"intro":"포켓몬 30주년 특별 뮤직비디오로 공개된 히게단의 신곡입니다. 영상은 포켓몬 공식 채널에 올라왔어요.","note":"포켓몬 공식 채널","th":false},"br6ntQkeY7k":{"yt":"br6ntQkeY7k","tko":"KEY TERUYA2 ~잘나가는 녀석~","tja":"KEY TERUYA2 ～キテルヤツ～","ako":"키 투 릿","aja":"KEY TO LIT","views":11000000,"rel":"2026-11","approx":true,"isNew":false,"intro":"키 투 릿이 한 달 전쯤 공개한 곡입니다. 누적 1,100만 회로 꾸준히 상위권을 지키고 있어요.","th":false},"NWj18SzBAPI":{"yt":"NWj18SzBAPI","tko":"Closer","tja":"Closer","ako":"스톤즈","aja":"SixTONES","views":19000000,"rel":"2026-12-02","approx":true,"isNew":true,"intro":"스톤즈의 신곡 뮤직비디오입니다. 공개 2주 만에 누적 1,900만 회로, 이번 주 신곡 가운데 누적 조회수가 가장 많아요.","th":false},"TgrQ5faJyLE":{"yt":"TgrQ5faJyLE","tko":"은하철도 999","tja":"銀河鉄道999","ako":"고다이고","aja":"Godiego","views":1000000,"rel":"1979","approx":false,"isNew":false,"intro":"1979년 애니메이션 영화 「은하철도 999」의 주제가입니다. 뮤직비디오가 없어 공식 음원 영상으로 연결하며, 주간 조회수는 여러 영상을 합친 차트 값이에요.","note":"유튜브 자동 생성 공식 음원(Topic)","th":false},"hR1L64Ic8n8":{"yt":"hR1L64Ic8n8","tko":"러블리즌","tja":"ラブリーズン","ako":"원인은 나에게 있다. (겐지부)","aja":"原因は自分にある。","views":13000000,"rel":"2026-11","approx":true,"isNew":false,"intro":"그룹 「원인은 나에게 있다.」(겐지부)가 한 달 전쯤 공개한 곡입니다. 누적 1,300만 회를 넘겼어요.","th":false},"k8SP7SrLTvc":{"yt":"k8SP7SrLTvc","tko":"흔한 세상의 끝에서 (FOR OKINAWA)","tja":"ありふれた世界の果てに (FOR OKINAWA)","ako":"야오 feat. 아위치, 치코 카를리토, 원 오크 록, 페일더스크","aja":"YAO feat. Awich, CHICO CARLITO, ONE OK ROCK & Paledusk","views":5300000,"rel":"2026-11","approx":true,"isNew":false,"intro":"「FOR OKINAWA」라는 이름 아래 래퍼와 록 밴드가 한데 모인 합작곡입니다. 원 오크 록까지 참여해 장르를 넘나드는 구성이 눈에 띄어요.","th":false},"dePs7UPp6GQ":{"yt":"dePs7UPp6GQ","tko":"Brand New","tja":"Brand New","ako":"미세스 그린 애플","aja":"Mrs. GREEN APPLE","views":42000000,"rel":"2026-08","approx":true,"isNew":false,"intro":"미세스 그린 애플이 넉 달 전에 공개한 곡입니다. 누적 4,200만 회로 여전히 매주 150만 회 안팎이 재생돼요.","th":false},"Y_I_NOHVwzI":{"yt":"Y_I_NOHVwzI","tko":"메타모르포제","tja":"メタモルフォーゼ","ako":"하츠보시 학원","aja":"初星学園","views":8800000,"rel":"2026-11","approx":true,"isNew":false,"intro":"게임 「학원 아이돌마스터」 속 학교 하츠보시 학원 이름으로 나온 곡입니다. 차트에는 부른 가수 이름도 함께 적혀 있어요.","th":false},"cehi0vYK9hQ":{"yt":"cehi0vYK9hQ","tko":"PARTY TIME","tja":"PARTY TIME","ako":"큐티 스트리트","aja":"CUTIE STREET","views":1500000,"rel":"2026-12-02","approx":true,"isNew":true,"intro":"아이돌 그룹 큐티 스트리트의 신곡입니다. 공개 2주 만에 주간 차트 안으로 들어왔어요.","note":"KAWAII LAB. 공식 채널","th":false},"dKfRwHimEmo":{"yt":"dKfRwHimEmo","tko":"Samba de Night Fever","tja":"Samba de Night Fever","ako":"원 앤 온리","aja":"ONE N' ONLY","views":2800000,"rel":"2026-12-02","approx":true,"isNew":true,"intro":"원 앤 온리가 12월 2일 낸 앨범 「MEGA GOLDEN」과 함께 공개한 곡입니다. 공개 2주 만에 주간 차트 안으로 들어왔어요.","th":false},"P_CSdxSGfaA":{"yt":"P_CSdxSGfaA","tko":"언노운 마더구스","tja":"アンノウン・マザーグース","ako":"와와카","aja":"wowaka","sko":"하츠네 미쿠","sja":"初音ミク","views":79000000,"rel":"2017","approx":true,"isNew":false,"intro":"와와카가 2017년에 발표한 곡입니다. 지난주 8위에서 이번 주 1위로 뛰어올랐어요.","th":false},"6ZfpoqjH8Pg":{"yt":"6ZfpoqjH8Pg","tko":"메타모르 히로인","tja":"メタモルヒロイン","ako":"카이리키 베어","aja":"かいりきベア","sko":"하츠네 미쿠","sja":"初音ミク","views":929000,"rel":"2026-12-11","approx":true,"isNew":true,"intro":"「SNOW MIKU 2027」 테마곡으로 공개된 카이리키 베어의 신곡입니다. 공개 닷새 만에 2위로 들어왔고, 1월 27일 앨범 「Metamorphonic!」에도 실릴 예정이에요.","th":false},"shs0rAiwsGQ":{"yt":"shs0rAiwsGQ","tko":"천본앵 (센본자쿠라)","tja":"千本桜","ako":"쿠로우사 (WhiteFlame)","aja":"黒うさ (WhiteFlame)","sko":"하츠네 미쿠","sja":"初音ミク","views":88000000,"rel":"2011","approx":true,"isNew":false,"intro":"보컬로이드를 모르는 사람도 한 번쯤 들어 봤을 대표곡입니다. 10년 넘게 지나도 여전히 3위에 있어요.","th":false},"hxSg2Ioz3LM":{"yt":"hxSg2Ioz3LM","tko":"불꽃 (히바나)","tja":"ヒバナ","ako":"데코니나","aja":"DECO*27","sko":"하츠네 미쿠","sja":"初音ミク","views":87000000,"rel":"2017","approx":true,"isNew":false,"intro":"데코니나의 빠르고 강렬한 인기곡입니다. 지난주 13위에서 4위로 크게 올랐어요.","th":false},"Vt-iCfowxfI":{"yt":"Vt-iCfowxfI","tko":"유령열차 (Ghost Train)","tja":"幽霊列車 (Ghost Train)","ako":"트랩칙","aja":"TRAP CHICK","sko":"하츠네 미쿠, 카사네 테토","sja":"初音ミク, 重音テト","views":8300000,"rel":"2026-12-05","approx":true,"isNew":true,"intro":"한국 프로듀서 트랩칙(TRAP CHICK)의 신곡으로, 미쿠와 테토가 함께 부릅니다. 공개 열하루 만에 830만 회를 모으며 이번 주 신곡 중 가장 큰 반응을 얻었어요.","th":false},"9HrOqmiEsN8":{"yt":"9HrOqmiEsN8","tko":"로미오와 신데렐라","tja":"ロミオとシンデレラ","ako":"도리코","aja":"doriko","sko":"하츠네 미쿠","sja":"初音ミク","views":9900000,"rel":"2009","approx":true,"isNew":false,"intro":"초기 보컬로이드 시절을 대표하는 도리코의 명곡입니다. 이번 주 순위에 다시 들어왔어요.","note":"공식 재업로드 영상","th":false},"ibjWftkJrd4":{"yt":"ibjWftkJrd4","tko":"메즈마라이저","tja":"メズマライザー","ako":"사츠키","aja":"サツキ","sko":"하츠네 미쿠, 카사네 테토","sja":"初音ミク, 重音テト","views":39000000,"rel":"2024","approx":true,"isNew":false,"intro":"미쿠와 테토가 함께 부른 사츠키의 곡입니다. 지난주 15위에서 7위로 올랐어요.","th":false},"kbNdx0yqbZE":{"yt":"kbNdx0yqbZE","tko":"모니터링","tja":"モニタリング","ako":"데코니나","aja":"DECO*27","sko":"하츠네 미쿠","sja":"初音ミク","views":143000000,"rel":"2024","approx":true,"isNew":false,"intro":"이번 주 보컬로이드 20곡 가운데 유튜브 누적 조회수가 가장 많은 곡입니다. 1억 4,300만 회를 넘겼어요.","th":false},"LLjfal8jCYI":{"yt":"LLjfal8jCYI","tko":"오버라이드","tja":"オーバーライド","ako":"요시다 요세","aja":"吉田夜世","sko":"카사네 테토 SV","sja":"重音テトSV","views":117000000,"rel":"2023","approx":true,"isNew":false,"intro":"테토 SV로 부른 곡 가운데 손꼽히는 인기곡으로, 누적 1억 회를 넘겼습니다. 이번 주 다시 차트에 들어왔어요.","th":false},"EHBFKhLUVig":{"yt":"EHBFKhLUVig","tko":"신 같네","tja":"神っぽいな","ako":"피노키오피","aja":"ピノキオピー","sko":"하츠네 미쿠","sja":"初音ミク","views":95000000,"rel":"2021","approx":true,"isNew":false,"intro":"피노키오피의 대표곡 가운데 하나입니다. 5년 가까이 꾸준히 상위권에 있어요.","th":false},"x-狭めの公転":{"tko":"좁은 공전","tja":"狭めの公転","ako":"도어노브","aja":"ドアのノブ","approx":true,"isNew":false,"intro":"이번 주 새로 들어온 곡입니다. 공식 유튜브 영상을 아직 찾지 못해 조회수는 비워 뒀어요.","th":false},"eSW2LVbPThw":{"yt":"eSW2LVbPThw","tko":"래빗 홀","tja":"ラビットホール","ako":"데코니나","aja":"DECO*27","sko":"하츠네 미쿠","sja":"初音ミク","views":131000000,"rel":"2023","approx":true,"isNew":false,"intro":"누적 1억 3,000만 회를 넘긴 데코니나의 인기곡입니다. 지난주 16위에서 12위로 올랐어요.","th":false},"_xsDadX8Fgw":{"yt":"_xsDadX8Fgw","tko":"세 마리의 악마","tja":"三匹の悪魔","ako":"사토 치나미니","aja":"佐藤ちなみに","sko":"카사네 테토 SV","sja":"重音テトSV","views":3000000,"rel":"2026-11-25","approx":true,"isNew":true,"intro":"사토 치나미니가 테토 SV로 만든 신곡입니다. 3주 만에 300만 회를 넘겼어요.","th":false},"THe_whU4ad8":{"yt":"THe_whU4ad8","tko":"등속 타타타","tja":"等速たたた","ako":"올덕트","aja":"OLDUCT","sko":"하츠네 미쿠","sja":"初音ミク","views":42000,"rel":"2026-12-07","approx":true,"isNew":true,"intro":"올덕트가 미쿠로 발표한 신곡입니다. 유튜브 조회수는 아직 4만 회대지만 니코니코 차트에서는 14위에 올랐어요.","th":false},"hDz5oUodoTY":{"yt":"hDz5oUodoTY","tko":"제스처","tja":"ジェスチャ","ako":"데코니나","aja":"DECO*27","views":2100000,"rel":"2026-12-02","approx":true,"isNew":true,"intro":"데코니나가 2주 전 공개한 신곡입니다. 지난주 2위에서 15위로 내려왔지만 유튜브에서는 210만 회를 넘겼어요.","th":false},"p9um5IANmfo":{"yt":"p9um5IANmfo","tko":"Mystery","tja":"Mystery","ako":"노보루↑","aja":"のぼる↑","sko":"하츠네 미쿠","sja":"初音ミク","views":87000,"rel":"2026-12-09","approx":true,"isNew":true,"intro":"게임 「하츠네 미쿠 그라피 컬렉션」을 위해 만든 노보루↑의 곡입니다. 공개 일주일 된 신곡이에요.","th":false},"7O9PFfabVkk":{"yt":"7O9PFfabVkk","tko":"데빗 비트","tja":"デビットビット","ako":"아보가도6","aja":"アボガド6","views":10000000,"rel":"2026-09","approx":true,"isNew":false,"intro":"아보가도6의 곡입니다. 석 달 만에 1,000만 회를 넘기고 이번 주 다시 순위에 들었어요.","note":"공식 채널 영상 제목은 「Debit Bit / Calogado」","th":false},"aIa7ZR0HOIU":{"yt":"aIa7ZR0HOIU","tko":"VAMPY","tja":"VAMPY","ako":"카쿠리요","aja":"Kakuriyo","sko":"카이토","sja":"KAITO","views":578000,"rel":"2026-11-29","approx":false,"isNew":false,"intro":"영원에 묶인 뱀파이어를 그린 카이토 곡입니다. 지난주 1위였다가 이번 주 18위로 내려왔어요.","th":false},"x-ブルー・シンフォニー！":{"tko":"블루 심포니!","tja":"ブルー・シンフォニー！","ako":"다이스케P","aja":"だいすけP","approx":true,"isNew":false,"intro":"이번 주 새로 들어온 곡입니다. 공식 유튜브 영상을 아직 찾지 못해 조회수는 비워 뒀어요.","th":false},"9QLT1Aw_45s":{"yt":"9QLT1Aw_45s","tko":"포니","tja":"フォニイ","ako":"츠미키","aja":"ツミキ","sko":"카후","sja":"可不","views":80000000,"rel":"2021","approx":true,"isNew":false,"intro":"가상 싱어 카후가 부른 츠미키의 대표곡입니다. 누적 8,000만 회를 넘겼어요.","th":false},"MjeiIal1ZR0":{"yt":"MjeiIal1ZR0","tko":"lulu.","tja":"lulu.","ako":"미세스 그린 애플","aja":"Mrs. GREEN APPLE","views":80000000,"rel":"2026-01","approx":true,"isNew":false,"tie":"애니 「장송의 프리렌」 2기 오프닝","th":false},"LmZD-TU96q4":{"yt":"LmZD-TU96q4","tko":"IRIS OUT","tja":"IRIS OUT","ako":"요네즈 켄시","aja":"米津玄師","views":247000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 영화 「체인소 맨 레제편」 주제가","th":false},"YCJAAaWj8Wk":{"yt":"YCJAAaWj8Wk","tko":"IGNITE","tja":"IGNITE","ako":"제이오원","aja":"JO1","views":2400000,"rel":"2026-09","approx":true,"isNew":false,"tie":"애니 「도쿄 리벤저스 삼천전쟁편」 오프닝","note":"JO1 공식 채널 음원 영상","th":false},"zz2a9Q2Wru0":{"yt":"zz2a9Q2Wru0","tko":"AIZO","tja":"AIZO","ako":"킹누","aja":"King Gnu","views":91000000,"rel":"2026-01","approx":true,"isNew":false,"tie":"애니 「주술회전 사멸회유」 오프닝","th":false},"QjrkrVmC-8M":{"yt":"QjrkrVmC-8M","tko":"라일락","tja":"ライラック","ako":"미세스 그린 애플","aja":"Mrs. GREEN APPLE","views":257000000,"rel":"2024","approx":true,"isNew":false,"tie":"애니 「망각 배터리」 오프닝","th":false},"gNg2Qw5R-Q4":{"yt":"gNg2Qw5R-Q4","tko":"세레나데","tja":"セレナーデ","ako":"나토리","aja":"なとり","views":54000000,"rel":"2026-02","approx":true,"isNew":false,"tie":"애니 「최애의 아이」 3기 엔딩","th":false},"J5-NUv2fNtk":{"yt":"J5-NUv2fNtk","tko":"구름을 지나 바람 아래로 나 혼자","tja":"雲を抜け風下へ私だけ","ako":"요루시카","aja":"ヨルシカ","views":6300000,"rel":"2026-10","approx":true,"isNew":false,"tie":"애니 「약사의 혼잣말」 3기 오프닝","th":false},"a8dgNdJVluc":{"yt":"a8dgNdJVluc","tko":"괴수","tja":"怪獣","ako":"사카낙션","aja":"サカナクション","views":97000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 「지. -지구의 운동에 대하여-」 오프닝","th":false},"keOnleW2eak":{"yt":"keOnleW2eak","tko":"다움","tja":"らしさ","ako":"히게단","aja":"Official髭男dism","views":18000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 영화 「100미터.」 주제가","th":false},"sPLqsLsooJY":{"yt":"sPLqsLsooJY","tko":"JANE DOE","tja":"JANE DOE","ako":"요네즈 켄시, 우타다 히카루","aja":"米津玄師, 宇多田ヒカル","views":108000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 영화 「체인소 맨 레제편」 엔딩","th":false},"NLIGDjKBLY0":{"yt":"NLIGDjKBLY0","tko":"혁명도중 - On The Way","tja":"革命道中 - On The Way","ako":"아이나 디 엔드","aja":"アイナ・ジ・エンド","views":73000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 「단다단」 2기 오프닝","th":false},"yebNIHKAC4A":{"yt":"yebNIHKAC4A","tko":"Golden","tja":"Golden","ako":"헌트릭스","aja":"HUNTR/X","views":1900000000,"rel":"2025","approx":true,"isNew":false,"tie":"애니 영화 「케이팝 데몬 헌터스」 삽입곡","note":"소니 픽처스 애니메이션 공식 가사 영상","th":false},"ZFoJYI7Q4iA":{"yt":"ZFoJYI7Q4iA","tko":"실루엣","tja":"シルエット","ako":"카나분","aja":"KANA-BOON","views":140000000,"rel":"2014","approx":true,"isNew":false,"tie":"애니 「나루토 질풍전」 오프닝","th":false},"2I25AFSBm2g":{"yt":"2I25AFSBm2g","tko":"밤의 무희","tja":"夜の踊り子","ako":"사카낙션","aja":"サカナクション","views":76000000,"rel":"2015","approx":true,"isNew":false,"th":false},"1DzBKtD3JzI":{"yt":"1DzBKtD3JzI","tko":"Five","tja":"Five","ako":"아라시","aja":"嵐","views":47000000,"rel":"2026-03","approx":true,"isNew":false,"th":false},"vBmU5v2EyxM":{"yt":"vBmU5v2EyxM","tko":"HOT LIMIT","tja":"HOT LIMIT","ako":"T.M.레볼루션","aja":"T.M.Revolution","views":90000000,"rel":"2012","approx":true,"isNew":false,"th":false},"OkpKkRuGopo":{"yt":"OkpKkRuGopo","tko":"티로리 믹스","tja":"ティロリミックス","ako":"후르츠 지퍼 × 베이비메탈 × 하츠네 미쿠 × 키요하루","aja":"FRUITS ZIPPER×BABYMETAL×初音ミク×清春","views":5500000,"rel":"2026-12-11","approx":true,"isNew":true,"note":"맥도날드 재팬 공식 채널","th":false},"T24rF_x0TmQ":{"yt":"T24rF_x0TmQ","tko":"야라라라","tja":"ヤラララ","ako":"ABM","aja":"ABM","views":85000000,"rel":"2026-06","approx":true,"isNew":false,"sko":"카사네 테토","sja":"重音テト","th":false},"0iVlSNpq8i8":{"yt":"0iVlSNpq8i8","tko":"BIRDBRAIN","tja":"BIRDBRAIN","ako":"제이미 페이지","aja":"Jamie Paige","views":51000000,"rel":"2025","approx":true,"isNew":false,"sko":"카사네 테토","sja":"重音テト","th":false},"UsjsYMo3O1Q":{"yt":"UsjsYMo3O1Q","tko":"브레인롯","tja":"ブレインロット","ako":"도쿄 마나카","aja":"東京真中","views":57000000,"rel":"2026-03","approx":true,"isNew":false,"th":false},"19y8YTbvri8":{"yt":"19y8YTbvri8","tko":"메즈마라이저","tja":"メズマライザー","ako":"사츠키","aja":"サツキ","views":239000000,"rel":"2024","approx":true,"isNew":false,"note":"32ki 공식 채널","sko":"하츠네 미쿠, 카사네 테토","sja":"初音ミク, 重音テト","th":false},"icBDYkfxpMs":{"yt":"icBDYkfxpMs","tko":"루프 더 룸","tja":"ループザルーム","ako":"루시노","aja":"ルシノ","views":89000000,"rel":"2026-01","approx":true,"isNew":false,"th":false},"AqI97zHMoQw":{"yt":"AqI97zHMoQw","tko":"소녀A","tja":"少女A","ako":"시이나 모타","aja":"椎名もた","views":237000000,"rel":"2013","approx":true,"isNew":false,"th":false},"8Cm-7oCq9HA":{"yt":"8Cm-7oCq9HA","tko":"PPPP","tja":"PPPP","ako":"TAK","aja":"TAK","views":74000000,"rel":"2025","approx":true,"isNew":false,"th":false},"OlprURqnZw8":{"yt":"OlprURqnZw8","tko":"좋아하는 틈","tja":"好きな隙間","ako":"ABM","aja":"ABM","views":9200000,"rel":"2026-11","approx":true,"isNew":false,"sko":"오토마치 우나","sja":"音街ウナ","th":false},"8oiyutRI3nI":{"yt":"8oiyutRI3nI","tko":"플레이백","tja":"プレイバック","ako":"우리 보카로는 상태가 이상해","aja":"うちのボカロは様子がおかしい","views":7700000,"rel":"2026-11","approx":true,"isNew":false,"th":false},"786OXxbw2aM":{"yt":"786OXxbw2aM","tko":"전시 중독","tja":"展示中毒","ako":"ABM","aja":"ABM","views":14000000,"rel":"2026-10","approx":true,"isNew":false,"th":false},"U4bJY_uJvAI":{"yt":"U4bJY_uJvAI","tko":"델로스 산토스","tja":"デロスサントス","ako":"야마모토","aja":"山本","views":3500000,"rel":"2026-03","approx":true,"isNew":false,"th":false},"MJL9LuyX-Bk":{"yt":"MJL9LuyX-Bk","tko":"개개개개개개인","tja":"個々々々々々人","ako":"소바나","aja":"Sohbana","views":1300000,"rel":"2026-03","approx":true,"isNew":false,"th":false},"3iUgKH8c7p4":{"yt":"3iUgKH8c7p4","tko":"지금 당장 윤회","tja":"いますぐ輪廻","ako":"나키소","aja":"なきそ","views":92000000,"rel":"2025","approx":true,"isNew":false,"th":false},"Soy4jGPHr3g":{"yt":"Soy4jGPHr3g","tko":"테토리스","tja":"テトリス","ako":"히이라기 마그네타이트","aja":"柊マグネタイト","views":142000000,"rel":"2024","approx":true,"isNew":false,"sko":"카사네 테토","sja":"重音テト","th":false},"0lYESBDEGGQ":{"yt":"0lYESBDEGGQ","tko":"하모니","tja":"ハーモニー","ako":"시이노 미린","aja":"椎乃味醂","views":784000,"rel":"2026-03","approx":true,"isNew":false,"th":false},"UnlgVoWd7hI":{"yt":"UnlgVoWd7hI","tko":"뉴! 지배자의 캐럴","tja":"にゅー！支配者のキャロル","ako":"후지와라 하가네","aja":"藤原ハガネ","views":9100000,"rel":"2025","approx":true,"isNew":false,"th":false},"sm47153146":{"nico":"sm47153146","tko":"[아도] Bad Apple!! 불러 봤습니다","tja":"【Ado】Bad Apple!! 歌いました","ako":"아도","aja":"Ado","views":154899,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm47142619":{"nico":"sm47142619","tko":"축! 니코니코 20주년 투고제 메들리","tja":"祝！ニコニコ20周年投稿祭メドレー","views":14315,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm47155769":{"nico":"sm47155769","tko":"히츠지노 스피키 오프닝","tja":"ひつじのｽﾋﾟｷ OP","views":6001,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm46860430":{"nico":"sm46860430","tko":"기미가요는… 건담","tja":"君が代は…ガンダム","views":4483,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm47146020":{"nico":"sm47146020","tko":"괴수 (저음 보이스 커버)","tja":"怪獣（低音ボイスcover）- E-LAND","ako":"E-LAND","aja":"E-LAND","views":6436,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm45648515":{"nico":"sm45648515","tko":"토리노코 시티 커버","tja":"トリノコシティ covered by 月見ヤチヨ(cv.早見沙織)","ako":"츠키미 야치요 (성우 하야미 사오리)","aja":"月見ヤチヨ(cv.早見沙織)","views":7345,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm46344242":{"nico":"sm46344242","tko":"[오소마츠 상] 너무 좋아서 마츠! [성대모사]","tja":"【おそ松さん】好きすぎて松！【声真似】","views":1707,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm45758034":{"nico":"sm45758034","tko":"월드 이즈 마인 커버","tja":"ワールドイズマイン covered by 天星 癒亜","ako":"아마보시 유아","aja":"天星 癒亜","views":50575,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm47092650":{"nico":"sm47092650","tko":"로워 커버","tja":"ロウワー – ぬゆり / 夕波","ako":"유나미 (원곡 누유리)","aja":"夕波 (原曲 ぬゆり)","views":3211,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"sm47132746":{"nico":"sm47132746","tko":"회 -Restoration- 커버","tja":"廻-Restoration covered by 侮酷賄","ako":"侮酷賄","aja":"侮酷賄","views":1354,"viewsKind":"니코니코 재생","approx":true,"isNew":false,"th":false},"uKxyLmbOc0Q":{"yt":"uKxyLmbOc0Q","tko":"연애 서큘레이션","tja":"恋愛サーキュレーション","ako":"나미린","aja":"＊なみりん","views":193930000,"rel":"2017-07-06","approx":false,"isNew":false,"th":false},"eq8r1ZTma08":{"yt":"eq8r1ZTma08","tko":"생명에게 미움받고 있다.","tja":"命に嫌われている。","ako":"마후마후","aja":"まふまふ","views":173630000,"rel":"2018-01-10","approx":false,"isNew":false,"th":false},"eg65SbqmT0s":{"yt":"eg65SbqmT0s","tko":"하레하레야","tja":"ハレハレヤ","ako":"소우","aja":"Sou","views":149210000,"rel":"2018-05-14","approx":false,"isNew":false,"th":false},"Woorod1gJ_w":{"yt":"Woorod1gJ_w","tko":"작은 사랑의 노래","tja":"小さな恋のうた","ako":"아마츠키","aja":"天月","views":142250000,"rel":"2016-05-23","approx":false,"isNew":false,"th":false},"clU8c2fpk2s":{"yt":"clU8c2fpk2s","tko":"Lemon","tja":"Lemon","ako":"코바솔로 & 하루사","aja":"コバソロ & 春茶","views":126660000,"rel":"2018-02-20","approx":false,"isNew":false,"th":false},"lFNWUL9fqG8":{"yt":"lFNWUL9fqG8","tko":"잊지 못할 말의 잎","tja":"忘れじの言の葉","ako":"다즈비","aja":"ダズビー","views":88480000,"rel":"2017-01-31","approx":false,"isNew":false,"th":false},"FNuGB562C2Q":{"yt":"FNuGB562C2Q","tko":"도는 하늘 토끼","tja":"回る空うさぎ","ako":"다즈비","aja":"ダズビー","views":81900000,"rel":"2020-11-20","approx":false,"isNew":false,"th":false},"JVZCRtChnB0":{"yt":"JVZCRtChnB0","tko":"점묘의 노래","tja":"点描の唄","ako":"오사무 × 하루사","aja":"オサム × 春茶","views":75620000,"rel":"2018-08-31","approx":false,"isNew":false,"th":false},"k1d3E1zeVzI":{"yt":"k1d3E1zeVzI","tko":"닻을 올려 (발묘)","tja":"抜錨","ako":"월피스카터","aja":"ウォルピスカーター","views":73460000,"rel":"2020-07-02","approx":false,"isNew":false,"th":false},"3K6jBJ4lqZA":{"yt":"3K6jBJ4lqZA","tko":"Way Back Home","tja":"Way Back Home","ako":"SG","aja":"SG","views":69060000,"approx":false,"isNew":false,"th":false}},"charts":[{"cat":"jpop","period":"daily","title":"J-pop 일간","sub":null,"entries":[]},{"cat":"jpop","period":"weekly","title":"J-pop 주간 TOP 20","sub":"일본 유튜브 주간 차트(Soundcharts, 12월 14일 주)에서 일본 아티스트 곡만 추렸습니다. 주간 조회수가 바로 이번 주 조회수 증가량이에요.","entries":[{"rank":1,"key":"KsHKaP50FBE","weekly":9200000,"chartRank":1},{"rank":2,"key":"ZVUxJsPfoX8","weekly":4300000,"chartRank":4},{"rank":3,"key":"Gu1R9xNW7jM","weekly":3600000,"chartRank":5},{"rank":4,"key":"F8YyP5wtvVw","weekly":3300000,"chartRank":6},{"rank":5,"key":"tpFDnOnOdSQ","weekly":3200000,"chartRank":7},{"rank":6,"key":"Y7FBXiPpfDo","weekly":2800000,"chartRank":8},{"rank":7,"key":"Qkfdl-udUxA","weekly":2700000,"chartRank":9},{"rank":8,"key":"JfgOjtq440o","weekly":2500000,"chartRank":10},{"rank":9,"key":"JwmGruvGt_I","weekly":2300000,"chartRank":12},{"rank":10,"key":"JpIw7rSLRqc","weekly":1800000,"chartRank":13},{"rank":11,"key":"wGbzuPMRGGU","weekly":1800000,"chartRank":14},{"rank":12,"key":"br6ntQkeY7k","weekly":1700000,"chartRank":15},{"rank":13,"key":"NWj18SzBAPI","weekly":1600000,"chartRank":16},{"rank":14,"key":"TgrQ5faJyLE","weekly":1600000,"chartRank":17},{"rank":15,"key":"hR1L64Ic8n8","weekly":1600000,"chartRank":18},{"rank":16,"key":"k8SP7SrLTvc","weekly":1600000,"chartRank":19},{"rank":17,"key":"dePs7UPp6GQ","weekly":1500000,"chartRank":20},{"rank":18,"key":"Y_I_NOHVwzI","weekly":1500000,"chartRank":21},{"rank":19,"key":"cehi0vYK9hQ","weekly":1400000,"chartRank":23},{"rank":20,"key":"dKfRwHimEmo","weekly":1300000,"chartRank":25}],"source":"Soundcharts 일본 유튜브 주간 차트"},{"cat":"jpop","period":"monthly","title":"J-pop 월간","sub":null,"entries":[]},{"cat":"jpop","period":"yearly","title":"J-pop 2026 연간 TOP 10","sub":"유튜브가 발표한 2026년 일본 인기곡 순위입니다. 4위는 발표 자료에서 곡 이름을 확인하지 못해 비워 뒀어요.","entries":[{"rank":1,"key":"ZVUxJsPfoX8"},{"rank":2,"key":"tpFDnOnOdSQ"},{"rank":3,"key":"zz2a9Q2Wru0"},{"rank":4,"key":null},{"rank":5,"key":"MjeiIal1ZR0"},{"rank":6,"key":"KsHKaP50FBE"},{"rank":7,"key":"2I25AFSBm2g"},{"rank":8,"key":"1DzBKtD3JzI"},{"rank":9,"key":"gNg2Qw5R-Q4"},{"rank":10,"key":"vBmU5v2EyxM"}],"source":"YouTube 2026 일본 인기곡(Top Songs)"},{"cat":"vocaloid","period":"daily","title":"보컬로이드 일간 TOP 10","sub":"보카로드(Vocaloard)의 유튜브 조회수 증가 순위입니다. 12월 14일 오전 11시부터 15일 오전 11시까지(일본 시각) 늘어난 조회수 기준이며, 증가 수치는 공개하지 않아 순위만 옮겼어요.","entries":[{"rank":1,"key":"Vt-iCfowxfI"},{"rank":2,"key":"OkpKkRuGopo"},{"rank":3,"key":"T24rF_x0TmQ"},{"rank":4,"key":"0iVlSNpq8i8"},{"rank":5,"key":"UsjsYMo3O1Q"},{"rank":6,"key":"19y8YTbvri8"},{"rank":7,"key":"icBDYkfxpMs"},{"rank":8,"key":"AqI97zHMoQw"},{"rank":9,"key":"8Cm-7oCq9HA"},{"rank":10,"key":"OlprURqnZw8"}],"source":"Vocaloard 유튜브 일간 증가 순위","hotTop":3},{"cat":"vocaloid","period":"weekly","title":"보컬로이드 주간 TOP 20","sub":"Billboard JAPAN 니코니코 보컬로이드 차트(12월 16일 발표) 순위에 유튜브 공식 영상 조회수를 붙였습니다.","entries":[{"rank":1,"key":"P_CSdxSGfaA","prev":8},{"rank":2,"key":"6ZfpoqjH8Pg","prev":"new"},{"rank":3,"key":"shs0rAiwsGQ","prev":7},{"rank":4,"key":"hxSg2Ioz3LM","prev":13},{"rank":5,"key":"Vt-iCfowxfI","prev":"new"},{"rank":6,"key":"9HrOqmiEsN8","prev":"re"},{"rank":7,"key":"ibjWftkJrd4","prev":15},{"rank":8,"key":"kbNdx0yqbZE","prev":6},{"rank":9,"key":"LLjfal8jCYI","prev":"re"},{"rank":10,"key":"EHBFKhLUVig","prev":9},{"rank":11,"key":"x-狭めの公転","prev":"new"},{"rank":12,"key":"eSW2LVbPThw","prev":16},{"rank":13,"key":"_xsDadX8Fgw","prev":"new"},{"rank":14,"key":"THe_whU4ad8","prev":"new"},{"rank":15,"key":"hDz5oUodoTY","prev":2},{"rank":16,"key":"p9um5IANmfo","prev":"new"},{"rank":17,"key":"7O9PFfabVkk","prev":"re"},{"rank":18,"key":"aIa7ZR0HOIU","prev":1},{"rank":19,"key":"x-ブルー・シンフォニー！","prev":"new"},{"rank":20,"key":"9QLT1Aw_45s","prev":"re"}],"source":"Billboard JAPAN 니코니코 VOCALOID SONGS TOP20"},{"cat":"vocaloid","period":"monthly","title":"보컬로이드 월간 TOP 10","sub":"보카로드의 유튜브 조회수 증가 순위, 10월 31일부터 11월 30일까지 한 달 기준입니다.","entries":[{"rank":1,"key":"T24rF_x0TmQ"},{"rank":2,"key":"OlprURqnZw8"},{"rank":3,"key":"8oiyutRI3nI"},{"rank":4,"key":"19y8YTbvri8"},{"rank":5,"key":"icBDYkfxpMs"},{"rank":6,"key":"AqI97zHMoQw"},{"rank":7,"key":"0iVlSNpq8i8"},{"rank":8,"key":"786OXxbw2aM"},{"rank":9,"key":"UsjsYMo3O1Q"},{"rank":10,"key":"8Cm-7oCq9HA"}],"source":"Vocaloard 유튜브 월간 증가 순위"},{"cat":"vocaloid","period":"yearly","title":"보컬로이드 2026 연간 TOP 10","sub":"Billboard JAPAN 니코니코 보컬로이드 2026 연간 순위입니다. 조회수는 유튜브 공식 영상 값이에요.","entries":[{"rank":1,"key":"U4bJY_uJvAI"},{"rank":2,"key":"icBDYkfxpMs"},{"rank":3,"key":"ibjWftkJrd4"},{"rank":4,"key":"MJL9LuyX-Bk"},{"rank":5,"key":"3iUgKH8c7p4"},{"rank":6,"key":"kbNdx0yqbZE"},{"rank":7,"key":"Soy4jGPHr3g"},{"rank":8,"key":"P_CSdxSGfaA"},{"rank":9,"key":"0lYESBDEGGQ"},{"rank":10,"key":"UnlgVoWd7hI"}],"source":"Billboard JAPAN 2026 연간 니코니코 VOCALOID SONGS"},{"cat":"anime","period":"daily","title":"애니 OST 일간","sub":null,"entries":[]},{"cat":"anime","period":"weekly","title":"애니 OST 주간 TOP 10","sub":"Billboard JAPAN 애니메이션 차트(12월 7일~13일 집계, 16일 발표)입니다. 조회수는 각 곡의 유튜브 공식 영상 값이에요.","entries":[{"rank":1,"key":"F8YyP5wtvVw"},{"rank":2,"key":"MjeiIal1ZR0"},{"rank":3,"key":"LmZD-TU96q4"},{"rank":4,"key":"YCJAAaWj8Wk"},{"rank":5,"key":"zz2a9Q2Wru0"},{"rank":6,"key":"QjrkrVmC-8M"},{"rank":7,"key":"gNg2Qw5R-Q4"},{"rank":8,"key":"J5-NUv2fNtk"},{"rank":9,"key":"a8dgNdJVluc"},{"rank":10,"key":"keOnleW2eak"}],"source":"Billboard JAPAN Hot Animation"},{"cat":"anime","period":"monthly","title":"애니 OST 월간","sub":null,"entries":[]},{"cat":"anime","period":"yearly","title":"애니 OST 2026 연간 TOP 10","sub":"Billboard JAPAN 2026 연간 애니메이션 차트(2025년 11월 24일~2026년 11월 22일 집계)입니다.","entries":[{"rank":1,"key":"LmZD-TU96q4"},{"rank":2,"key":"MjeiIal1ZR0"},{"rank":3,"key":"zz2a9Q2Wru0"},{"rank":4,"key":"sPLqsLsooJY"},{"rank":5,"key":"NLIGDjKBLY0"},{"rank":6,"key":"QjrkrVmC-8M"},{"rank":7,"key":"a8dgNdJVluc"},{"rank":8,"key":"yebNIHKAC4A"},{"rank":9,"key":"gNg2Qw5R-Q4"},{"rank":10,"key":"ZFoJYI7Q4iA"}],"source":"Billboard JAPAN 2026 연간 Hot Animation"},{"cat":"utaite","period":"daily","title":"우타이테 일간","sub":null,"entries":[]},{"cat":"utaite","period":"weekly","title":"우타이테 주간 TOP 10","sub":"주간 니코니코 「불러 봤다(歌ってみた)」 랭킹 937회(12월 15일 발표)입니다. 니코니코 영상이라 썸네일 대신 그림 카드를 보여 주고, 조회수는 니코니코 재생 수예요.","entries":[{"rank":1,"key":"sm47153146"},{"rank":2,"key":"sm47142619"},{"rank":3,"key":"sm47155769"},{"rank":4,"key":"sm46860430"},{"rank":5,"key":"sm47146020"},{"rank":6,"key":"sm45648515"},{"rank":7,"key":"sm46344242"},{"rank":8,"key":"sm45758034"},{"rank":9,"key":"sm47092650"},{"rank":10,"key":"sm47132746"}],"source":"주간 니코니코 歌ってみた 랭킹"},{"cat":"utaite","period":"monthly","title":"우타이테 월간","sub":null,"entries":[]},{"cat":"utaite","period":"yearly","title":"우타이테 연간","sub":null,"entries":[]},{"cat":"utaite","period":"all","title":"우타이테 역대 커버 TOP 10","sub":"유튜브에 올라온 우타이테 커버 영상의 누적 조회수 순위(achikochi 집계, 12월 16일)입니다. 원래 순위에 있던 동요 프로그램 영상과 피아노 연주 영상은 우타이테 노래가 아니라서 뺐어요.","entries":[{"rank":1,"key":"uKxyLmbOc0Q"},{"rank":2,"key":"eq8r1ZTma08"},{"rank":3,"key":"eg65SbqmT0s"},{"rank":4,"key":"Woorod1gJ_w"},{"rank":5,"key":"clU8c2fpk2s"},{"rank":6,"key":"lFNWUL9fqG8"},{"rank":7,"key":"FNuGB562C2Q"},{"rank":8,"key":"JVZCRtChnB0"},{"rank":9,"key":"k1d3E1zeVzI"},{"rank":10,"key":"3K6jBJ4lqZA"}],"source":"achikochi 유튜브 우타이테 커버 순위"}],"channels":[{"ko":"더 퍼스트 테이크","ja":"THE FIRST TAKE","subs":12500000,"type":"company","asOf":"2026-12-16"},{"ko":"에이벡스","ja":"avex","subs":6380000,"type":"company","asOf":"2026-12-16"},{"ko":"유니버설 뮤직 재팬","ja":"UNIVERSAL MUSIC JAPAN","subs":4780000,"type":"company","asOf":"2026-12-16"},{"ko":"토호 애니메이션","ja":"TOHO animation","subs":4530000,"type":"company","asOf":"2026-12-16"},{"ko":"애니플렉스","ja":"アニプレックス","subs":3950000,"type":"company","asOf":"2026-12-16"},{"ko":"워너 뮤직 재팬","ja":"Warner Music Japan","subs":3330000,"type":"company","asOf":"2026-12-16"},{"ko":"소니 뮤직 재팬","ja":"Sony Music (Japan)","subs":2950000,"type":"company","asOf":"2026-12-16"},{"ko":"킹 레코드","ja":"KING RECORDS","subs":2240000,"type":"company","asOf":"2026-12-16"},{"ko":"요네즈 켄시","ja":"米津玄師","subs":8790000,"type":"artist","asOf":"2026-12-13"},{"ko":"요아소비","ja":"YOASOBI","subs":7500000,"type":"artist","asOf":"2026-12-13"},{"ko":"미세스 그린 애플","ja":"Mrs. GREEN APPLE","subs":6810000,"type":"artist","asOf":"2026-12-13"},{"ko":"후지이 카제","ja":"Fujii Kaze","subs":5710000,"type":"artist","asOf":"2026-12-13"},{"ko":"원 오크 록","ja":"ONE OK ROCK","subs":5090000,"type":"artist","asOf":"2026-12-13"},{"ko":"XG","ja":"XG","subs":5040000,"type":"artist","asOf":"2026-12-13"},{"ko":"요루시카","ja":"ヨルシカ","subs":4100000,"type":"artist","asOf":"2026-12-13"},{"ko":"히게단","ja":"Official髭男dism","subs":3710000,"type":"artist","asOf":"2026-12-13"},{"ko":"래드윔프스","ja":"RADWIMPS","subs":3650000,"type":"artist","asOf":"2026-12-13"},{"ko":"즛토마요","ja":"ずっと真夜中でいいのに。","subs":3250000,"type":"artist","asOf":"2026-12-13"},{"ko":"킹누","ja":"King Gnu","subs":3040000,"type":"artist","asOf":"2026-12-13"},{"ko":"리사","ja":"LiSA","subs":2980000,"type":"artist","asOf":"2026-12-13"},{"ko":"허니웍스","ja":"HoneyWorks","subs":2900000,"type":"artist","asOf":"2026-12-13"},{"ko":"바운디","ja":"Vaundy","subs":2610000,"type":"artist","asOf":"2026-12-13"},{"ko":"우타다 히카루","ja":"宇多田ヒカル","subs":2590000,"type":"artist","asOf":"2026-12-13"},{"ko":"유우리","ja":"優里","subs":2590000,"type":"artist","asOf":"2026-12-13"},{"ko":"크리피 너츠","ja":"Creepy Nuts","subs":2490000,"type":"artist","asOf":"2026-12-13"},{"ko":"아이묭","ja":"あいみょん","subs":2320000,"type":"artist","asOf":"2026-12-13"},{"ko":"에메","ja":"Aimer","subs":2250000,"type":"artist","asOf":"2026-12-13"},{"ko":"아도","ja":"Ado","subs":9800000,"type":"utaite","asOf":"2026-12-16"},{"ko":"이브","ja":"Eve","subs":5660000,"type":"utaite","asOf":"2026-12-16"},{"ko":"스토푸리","ja":"すとぷり","subs":4660000,"type":"utaite","asOf":"2026-12-16"},{"ko":"마후마후","ja":"まふまふ","subs":3620000,"type":"utaite","asOf":"2026-12-16"},{"ko":"제루","ja":"ジェル","subs":3110000,"type":"utaite","asOf":"2026-12-16"},{"ko":"코바솔로","ja":"kobasolo","subs":3080000,"type":"utaite","asOf":"2026-12-16"},{"ko":"구스하우스","ja":"Goose house","subs":2480000,"type":"utaite","asOf":"2026-12-16"},{"ko":"리누","ja":"莉犬","subs":2330000,"type":"utaite","asOf":"2026-12-16"},{"ko":"아마츠키","ja":"天月","subs":2020000,"type":"utaite","asOf":"2026-12-16"},{"ko":"앰프탁 × 컬러즈","ja":"AMPTAKxCOLORS","subs":1810000,"type":"utaite","asOf":"2026-12-16"},{"ko":"나이트 엑스","ja":"騎士X","subs":1800000,"type":"utaite","asOf":"2026-12-16"},{"ko":"레올","ja":"Reol","subs":1780000,"type":"utaite","asOf":"2026-12-16"},{"ko":"메가테라 제로","ja":"メガテラゼロ","subs":1720000,"type":"utaite","asOf":"2026-12-16"},{"ko":"소우","ja":"Sou","subs":1690000,"type":"utaite","asOf":"2026-12-16"},{"ko":"타스쿠코마","ja":"たすくこま","subs":1620000,"type":"utaite","asOf":"2026-12-16"},{"ko":"코론","ja":"ころん","subs":1610000,"type":"utaite","asOf":"2026-12-16"},{"ko":"아사기뇨","ja":"あさぎーにょ","subs":1590000,"type":"utaite","asOf":"2026-12-16"},{"ko":"다즈비","ja":"DAZBEE","subs":1550000,"type":"utaite","asOf":"2026-12-16"},{"ko":"야마","ja":"yama","subs":1250000,"type":"utaite","asOf":"2026-12-16"},{"ko":"소라루","ja":"そらる","subs":1230000,"type":"utaite","asOf":"2026-12-16"}]}</script>
+<script>
+{
+const EXT = true;
+const D = JSON.parse(document.getElementById('chart-data').textContent);
+const V = D.videos;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => {
+  if (n == null) return null;
+  if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + '억';
+  if (n >= 1e6) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만';
+  if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
+  return n.toLocaleString('ko-KR');
+};
+const CAT = {jpop: 'J-pop', vocaloid: '보컬로이드', anime: '애니 OST', utaite: '우타이테', subs: '구독자 순위', new: '신곡'};
+const PER = {daily: '일간', weekly: '주간', monthly: '월간', yearly: '연간', all: '역대'};
+const COL = {jpop: '#e8355a', vocaloid: '#0f9e99', anime: '#3563d8', utaite: '#d9480f', subs: '#5f3dc4', new: '#e8355a'};
+const [cy, cm, cd] = D.checkedAt.split('-').map(Number);
+const today = Date.UTC(cy, cm - 1, cd);
+const ageDays = v => /^\d{4}-\d\d-\d\d$/.test(v.rel || '') ? Math.round((today - Date.UTC(...v.rel.split('-').map((x, i) => i === 1 ? x - 1 : +x))) / 864e5) : null;
+const isNew = v => { const a = ageDays(v); return a != null && a <= D.newWindowDays; };
+const dateTxt = v => {
+  if (!v.rel) return '';
+  const p = v.rel.split('-');
+  const s = p.length === 3 ? `${p[0]}.${+p[1]}.${+p[2]}` : p.length === 2 ? `${p[0]}년 ${+p[1]}월` : `${p[0]}년`;
+  return (v.approx ? '약 ' : '') + s;
+};
+const url = v => v.yt ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(v.yt) : v.nico ? 'https://www.nicovideo.jp/watch/' + encodeURIComponent(v.nico) : null;
+const hue = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 360; };
+function thumb(key, cat, big, noimg) {
+  const v = V[key];
+  if (v && v.th) return `<span class="th"><img src="thumbs/${esc(v.yt)}.jpg" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async"></span>`;
+  if (EXT && v && v.yt && !noimg) return `<span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/${big ? 'hqdefault' : 'mqdefault'}.jpg" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async" data-k="${esc(key)}" data-c="${esc(cat)}" data-big="${big ? 1 : ''}"></span>`;
+  const c = COL[cat] || COL.jpop, h = hue(key || 'x');
+  const g = `linear-gradient(135deg, ${c} 0%, hsl(${h} 70% 42%) 100%)`;
+  return `<span class="th ph" style="--g:${g};--c0:${c};--fs:${big ? 'clamp(28px,4vw,44px)' : '15px'};--ps:${big ? 1.6 : 1}" aria-hidden="true">${v && v.nico ? '<u>니코니코</u>' : ''}<i></i><b class="ja" lang="ja">${esc(v ? (v.tja || v.tko) : '')}</b></span>`;
+}
+const titleBlock = (v, href) => `<div class="tt">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(v.tko)}</a>` : esc(v.tko)}</div>${v.tja && v.tja !== v.tko ? `<div class="oj ja" lang="ja">${esc(v.tja)}</div>` : ''}`;
+const artistBlock = v => `<div class="ar">${esc(v.ako || '가수 표기 없음')}${v.aja && v.aja !== v.ako ? `<span class="oj ja" lang="ja">${esc(v.aja)}</span>` : ''}</div>`;
+
+function hotWhy(e, ch) {
+  const v = V[e.key]; if (!v) return '';
+  if (e.weekly && v.views && e.weekly / v.views >= 0.3) return e.weekly >= v.views ? '이번 주 조회수가 대표 영상 누적보다 많음' : `이번 주 조회수가 누적의 ${Math.round(e.weekly / v.views * 100)}%`;
+  const a = ageDays(v);
+  if (a != null && a > 0 && a <= 30 && v.views / a >= 1e5) return `공개 ${a}일 만에 ${fmt(v.views)}회`;
+  if (typeof e.prev === 'number' && e.prev - e.rank >= 5) return `지난주보다 ${e.prev - e.rank}계단 상승`;
+  if (ch.hotTop && e.rank <= ch.hotTop) return `일간 조회수 증가 ${e.rank}위`;
+  return '';
+}
+const BUCKETS = [['all', '전체'], ['b1', '1억 회 이상', n => n >= 1e8], ['b2', '1천만~1억', n => n >= 1e7 && n < 1e8], ['b3', '100만~1천만', n => n >= 1e6 && n < 1e7], ['b4', '100만 미만', n => n < 1e6]];
+const SUBF = [['all', '전체'], ['company', '기업'], ['person', '개인 전체'], ['artist', '개인 · 아티스트'], ['utaite', '개인 · 우타이테']];
+const TYPE = {company: ['기업', '#3563d8'], artist: ['개인 · 아티스트', '#e8355a'], utaite: ['개인 · 우타이테', '#d9480f']};
+
+// hero
+$('checked').textContent = D.checkedAt; $('checked2').textContent = D.checkedAt;
+$('src').innerHTML = D.sources.map(s => `<li><b>${esc(s.k)}</b>: ${esc(s.v)}</li>`).join('');
+const byId = (c, p) => D.charts.find(x => x.cat === c && x.period === p);
+let hotCount = 0;
+for (const ch of D.charts) if (ch.period === 'weekly' || ch.period === 'daily') for (const e of ch.entries) if (hotWhy(e, ch)) hotCount++;
+const songs = new Set(D.charts.flatMap(c => c.entries.map(e => e.key)).filter(Boolean));
+$('figs').innerHTML = [[songs.size + '곡', '네 카테고리에 실린 곡'], [hotCount + '곡', '이번 주 HOT 표시'], [D.channels.length + '곳', '구독자 순위 채널']]
+  .map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+
+// featured slides
+const FEAT = [];
+const seen = new Set();
+for (const [c, p, n] of [['jpop', 'weekly', 3], ['vocaloid', 'weekly', 3], ['anime', 'weekly', 3], ['vocaloid', 'daily', 2], ['utaite', 'all', 2]]) {
+  for (const e of byId(c, p).entries.slice(0, 4)) {
+    if (FEAT.filter(f => f.c === c && f.p === p).length >= n) break;
+    if (!e.key || seen.has(e.key)) continue;
+    seen.add(e.key); FEAT.push({c, p, e});
+  }
+}
+const order = []; // interleave categories
+for (let i = 0; FEAT.some(f => !order.includes(f)); i++) for (const c of ['jpop', 'vocaloid', 'anime', 'utaite']) { const f = FEAT.filter(x => x.c === c)[i]; if (f) order.push(f); }
+$('slides').innerHTML = order.map((f, i) => {
+  const v = V[f.e.key];
+  return `<a class="slide" href="${esc(url(v))}" target="_blank" rel="noopener" style="--c:${COL[f.c]}" aria-roledescription="슬라이드" aria-label="${i + 1} / ${order.length}: ${esc(v.tko)}, ${esc(v.ako)}">
+   ${thumb(f.e.key, f.c, true)}
+   <span class="cap"><span class="chip">${CAT[f.c]} ${PER[f.p]} ${f.e.rank}위</span><span class="st">${esc(v.tko)}</span><span class="sa">${esc(v.ako)}${v.tja !== v.tko ? ' · <span class="ja" lang="ja">' + esc(v.tja) + '</span>' : ''}</span></span></a>`;
+}).join('');
+$('dots').innerHTML = order.map((f, i) => `<button type="button" aria-label="${i + 1}번째 곡" data-i="${i}"></button>`).join('');
+const slidesEl = $('slides');
+let cur = 0, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, timer = null;
+const go = i => { cur = (i + order.length) % order.length; slidesEl.scrollTo({left: slidesEl.clientWidth * cur}); mark(); };
+const mark = () => { for (const b of $('dots').children) b.setAttribute('aria-current', +b.dataset.i === cur); };
+const tick = () => { clearInterval(timer); if (auto) timer = setInterval(() => go(cur + 1), 4500); };
+const setPlay = () => { $('play').textContent = auto ? '멈춤' : '재생'; $('play').setAttribute('aria-pressed', !auto); $('strip').classList.toggle('run', auto); };
+$('prev').addEventListener('click', () => { go(cur - 1); tick(); });
+$('next').addEventListener('click', () => { go(cur + 1); tick(); });
+$('play').addEventListener('click', () => { auto = !auto; setPlay(); tick(); });
+$('dots').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { go(+b.dataset.i); tick(); } });
+slidesEl.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') { go(cur + 1); tick(); ev.preventDefault(); } if (ev.key === 'ArrowLeft') { go(cur - 1); tick(); ev.preventDefault(); } });
+let st = null;
+slidesEl.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const i = Math.round(slidesEl.scrollLeft / Math.max(1, slidesEl.clientWidth)); if (i !== cur) { cur = i; mark(); } }, 120); });
+slidesEl.addEventListener('mouseenter', () => clearInterval(timer));
+slidesEl.addEventListener('mouseleave', tick);
+slidesEl.addEventListener('focusin', () => clearInterval(timer));
+slidesEl.addEventListener('focusout', tick);
+mark(); setPlay(); tick();
+
+// marquee strip
+const pool = [];
+for (const [c, p] of [['jpop', 'weekly'], ['vocaloid', 'weekly'], ['anime', 'weekly'], ['anime', 'yearly'], ['vocaloid', 'daily'], ['jpop', 'yearly'], ['utaite', 'all']])
+  for (const e of byId(c, p).entries.slice(0, 6)) if (e.key && V[e.key].yt && !pool.some(x => x.k === e.key)) pool.push({k: e.key, c});
+const tile = (x, hide) => { const v = V[x.k]; return `<a class="tile" href="${esc(url(v))}" target="_blank" rel="noopener"${hide ? ' aria-hidden="true" tabindex="-1"' : ''}>${thumb(x.k, x.c)}<span>${esc(v.tko)}</span><small>${esc(v.ako)}</small></a>`; };
+$('track').innerHTML = pool.map(x => tile(x)).join('') + pool.map(x => tile(x, true)).join('');
+
+// tabs
+const CATS = ['jpop', 'vocaloid', 'anime', 'utaite', 'subs', 'new'];
+$('tabs').innerHTML = CATS.map(c => `<button role="tab" id="tab-${c}" data-c="${c}" aria-selected="false">${CAT[c]}</button>`).join('');
+let cat = 'jpop', per = 'weekly', bucket = 'all', subf = 'all', lastView = '';
+const perList = c => D.charts.filter(x => x.cat === c).map(x => x.period);
+const readHash = () => {
+  let h = ''; try { h = location.hash.slice(1); } catch (_) {}
+  const [c, p] = h.split('-');
+  if (CATS.includes(c)) { cat = c; per = perList(c).includes(p) ? p : (perList(c).includes('weekly') ? 'weekly' : perList(c)[0]); }
+};
+readHash();
+const SORTS = [['rank', '순위순'], ['weekly', '이번 주 조회수 많은 순'], ['views', '누적 조회수 많은 순'], ['move', '많이 오른 순'], ['date', '최신 공개순']];
+const moveVal = e => typeof e.prev === 'number' ? e.prev - e.rank : e.prev === 'new' ? 0.5 : e.prev === 're' ? 0.4 : -99;
+const relKey = v => (v.rel || '').padEnd(10, '0');
+const sorter = k => ({
+  rank: (a, b) => a.rank - b.rank,
+  weekly: (a, b) => (b.weekly || 0) - (a.weekly || 0),
+  views: (a, b) => ((V[b.key] || {}).views ?? -1) - ((V[a.key] || {}).views ?? -1),
+  date: (a, b) => relKey(V[b.key] || {}).localeCompare(relKey(V[a.key] || {})),
+  move: (a, b) => moveVal(b) - moveVal(a)
+}[k]);
+const match = (v, q) => !q || [v.tko, v.tja, v.ako, v.aja, v.sko, v.sja, v.tie].join(' ').toLowerCase().includes(q);
+const inBucket = v => { const b = BUCKETS.find(x => x[0] === bucket); return !b[2] || (v.views != null && b[2](v.views)); };
+const ytIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><rect x="1" y="4" width="22" height="16" rx="5" fill="currentColor"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>';
+
+function delta(e, ch) {
+  if (ch.cat === 'jpop' && ch.period === 'weekly') return '<span class="eq" title="다음 갱신부터 계산">—</span>';
+  if (e.prev == null) return '';
+  if (e.prev === 'new') return '<span class="nw">NEW</span>';
+  if (e.prev === 're') return '<span class="re">재진입</span>';
+  const d = e.prev - e.rank;
+  return d > 0 ? `<span class="up">▲${d}</span>` : d < 0 ? `<span class="dn">▼${-d}</span>` : '<span class="eq">–</span>';
+}
+function row(e, ch) {
+  const v = e.key && V[e.key];
+  if (!v) return `<li class="row"><span class="rk">${e.rank}</span><span class="dl"></span><span class="th ph" style="--g:var(--line)" aria-hidden="true"></span><div class="info"><div class="tt miss">발표 자료에서 곡 이름을 확인하지 못했어요</div></div><div class="nums"></div></li>`;
+  const href = url(v), why = hotWhy(e, ch);
+  const tags = [
+    v.tie || '',
+    v.sko ? '노래 ' + v.sko : '',
+    dateTxt(v) ? '공개 ' + dateTxt(v) : '',
+    e.chartRank ? '원래 차트 ' + e.chartRank + '위' : '',
+    v.note || ''
+  ].filter(Boolean);
+  return `<li class="row">
+   <span class="rk">${e.rank}</span>
+   <span class="dl">${delta(e, ch)}</span>
+   ${href ? `<a class="tlink" href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${thumb(e.key, ch.cat)}</a>` : thumb(e.key, ch.cat)}
+   <div class="info">
+    ${titleBlock(v, href).replace('</div>', why ? '<span class="hot">HOT</span></div>' : '</div>')}
+    ${artistBlock(v)}
+    ${v.intro ? `<p class="in">${esc(v.intro)}</p>` : ''}
+    <div class="tags">${why ? `<span class="hr">HOT · ${esc(why)}</span>` : ''}${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+   </div>
+   <div class="nums">${e.weekly ? `<div><b>${fmt(e.weekly)}</b>이번 주</div>` : ''}<div><b>${fmt(v.views) ?? '확인 못 함'}</b>${v.viewsKind || '누적'}</div></div>
+  </li>`;
+}
+function card(x) {
+  const v = V[x.k], href = url(v);
+  return `<div class="card" style="--c:${COL[x.c]}">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="display:block">${thumb(x.k, x.c)}</a>` : thumb(x.k, x.c)}
+   <div class="bd"><span class="k">${CAT[x.c]} ${PER[x.p]} ${x.rank}위</span>${titleBlock(v, href)}${artistBlock(v)}
+   <div class="d">${esc(dateTxt(v))} 공개 · 누적 ${esc(fmt(v.views) ?? '확인 못 함')}회</div>${v.intro ? `<p class="in">${esc(v.intro)}</p>` : ''}</div></div>`;
+}
+function renderSubs(q) {
+  const list = D.channels.filter(c => (subf === 'all' || c.type === subf || (subf === 'person' && c.type !== 'company')) && (!q || (c.ko + ' ' + c.ja).toLowerCase().includes(q))).sort((a, b) => b.subs - a.subs);
+  const max = Math.max(...list.map(c => c.subs), 1);
+  $('out').innerHTML = list.length ? `<ol class="list">${list.map((c, i) => `<li class="sub" style="--c:${TYPE[c.type][1]}"><span class="rk">${i + 1}</span><span class="av" aria-hidden="true">${esc([...c.ko][0])}</span>
+    <div><div class="nm">${esc(c.ko)}</div>${c.ja !== c.ko ? `<div class="oj ja" lang="ja">${esc(c.ja)}</div>` : ''}<div class="ty">${TYPE[c.type][0]}</div></div>
+    <div class="sbar"><span class="t"><span class="f" style="display:block;width:${(c.subs / max * 100).toFixed(1)}%"></span></span><b>${fmt(c.subs)}명</b></div></li>`).join('')}</ol>`
+    : '<p class="empty"><b>찾는 채널이 없어요</b>검색어를 바꿔 보세요.</p>';
+}
+function render() {
+  document.body.dataset.cat = cat;
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.c === cat);
+  const view = cat + '-' + per;
+  if (view !== lastView) { $('sort').innerHTML = ''; lastView = view; }
+  const q = $('q').value.trim().toLowerCase();
+  const isSubs = cat === 'subs', isNewTab = cat === 'new';
+  $('per').hidden = isSubs || isNewTab;
+  $('rule').hidden = isSubs;
+  $('hotWrap').hidden = isSubs || isNewTab;
+  $('newWrap').hidden = isSubs || isNewTab;
+  $('sort').hidden = isSubs;
+  if (isSubs) {
+    $('ttl').textContent = '음악 유튜브 채널 구독자 순위';
+    $('sub').textContent = '일본 음악 채널을 기업과 개인으로 나눴습니다. 개인은 가수·밴드 같은 아티스트와 커버로 활동하는 우타이테로 다시 나눴어요. 숫자는 achikochi 집계(기업·우타이테 12월 16일, 아티스트 12월 13일)예요.';
+    $('chips').innerHTML = SUBF.map(f => `<button type="button" data-f="${f[0]}" aria-pressed="${subf === f[0]}">${f[1]}</button>`).join('');
+    return renderSubs(q);
+  }
+  $('chips').innerHTML = BUCKETS.map(b => `<button type="button" data-b="${b[0]}" aria-pressed="${bucket === b[0]}">${b[1]}</button>`).join('');
+  if (isNewTab) {
+    $('ttl').textContent = '최근 2주 신곡';
+    $('sub').textContent = '모든 차트에 오른 곡 가운데 최근 2주 안에 공개된 곡만 모았습니다.';
+    const found = [], ks = new Set();
+    for (const ch of D.charts) for (const e of ch.entries) if (e.key && !ks.has(e.key) && isNew(V[e.key])) { ks.add(e.key); found.push({k: e.key, c: ch.cat, p: ch.period, rank: e.rank}); }
+    const opts = [['date', '최신 공개순'], ['views', '누적 조회수 많은 순']];
+    if (!opts.some(o => o[0] === $('sort').value)) $('sort').innerHTML = opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+    const s = $('sort').value;
+    const list = found.filter(x => match(V[x.k], q) && inBucket(V[x.k])).sort((a, b) => s === 'views' ? (V[b.k].views || 0) - (V[a.k].views || 0) : relKey(V[b.k]).localeCompare(relKey(V[a.k])));
+    $('out').innerHTML = list.length ? `<div class="newgrid">${list.map(card).join('')}</div>` : '<p class="empty"><b>찾는 곡이 없어요</b>검색어나 조회수 구간을 바꿔 보세요.</p>';
+    return;
+  }
+  const chs = D.charts.filter(x => x.cat === cat);
+  $('per').innerHTML = chs.map(x => `<button type="button" data-p="${x.period}" aria-pressed="${x.period === per}" class="${x.entries.length ? '' : 'none'}">${PER[x.period]}${x.entries.length ? '' : '<small>자료 없음</small>'}</button>`).join('');
+  const ch = chs.find(x => x.period === per) || chs[0];
+  $('ttl').textContent = ch.title;
+  $('sub').textContent = ch.sub || '';
+  if (!ch.entries.length) {
+    $('ctl').hidden = true;
+    const alt = chs.filter(x => x.entries.length).map(x => PER[x.period]).join(', ');
+    $('out').innerHTML = `<div class="empty"><b>이 기간 순위는 아직 자료가 없어요</b>믿을 만한 공개 순위를 찾지 못해 비워 뒀어요. ${esc(CAT[cat])}는 ${esc(alt)} 순위를 볼 수 있어요.</div>`;
+    return;
+  }
+  $('ctl').hidden = false;
+  const has = k => k === 'rank' || k === 'views' || k === 'date' || (k === 'weekly' && ch.entries.some(e => e.weekly)) || (k === 'move' && ch.entries.some(e => e.prev != null));
+  const opts = SORTS.filter(s => has(s[0]));
+  const keep = opts.some(o => o[0] === $('sort').value) ? $('sort').value : 'rank';
+  $('sort').innerHTML = opts.map(o => `<option value="${o[0]}"${o[0] === keep ? ' selected' : ''}>${o[1]}</option>`).join('');
+  const list = ch.entries.filter(e => {
+    const v = e.key && V[e.key];
+    if (!v) return !q && bucket === 'all' && !$('onlyHot').checked && !$('onlyNew').checked;
+    return match(v, q) && inBucket(v) && (!$('onlyHot').checked || hotWhy(e, ch)) && (!$('onlyNew').checked || isNew(v));
+  }).sort(sorter(keep));
+  $('out').innerHTML = list.length ? `<ol class="list">${list.map(e => row(e, ch)).join('')}</ol>` : '<p class="empty"><b>조건에 맞는 곡이 없어요</b>검색어나 조회수 구간, HOT·신곡 필터를 바꿔 보세요.</p>';
+}
+const setHash = () => { try { history.replaceState(null, '', '#' + cat + (cat === 'subs' || cat === 'new' ? '' : '-' + per)); } catch (_) {} };
+$('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  cat = b.dataset.c;
+  if (!perList(cat).includes(per) || !(D.charts.find(x => x.cat === cat && x.period === per) || {entries: []}).entries.length) per = perList(cat).includes('weekly') ? 'weekly' : perList(cat)[0];
+  if (cat === 'utaite' && per !== 'weekly' && per !== 'all') per = 'weekly';
+  render(); setHash();
+});
+$('per').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { per = b.dataset.p; render(); setHash(); } });
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.b) bucket = b.dataset.b; if (b.dataset.f) subf = b.dataset.f; render(); });
+$('q').addEventListener('input', render);
+$('sort').addEventListener('change', render);
+$('onlyHot').addEventListener('change', render);
+$('onlyNew').addEventListener('change', render);
+addEventListener('hashchange', () => { readHash(); render(); });
+if (EXT) {
+  // broken thumbnail -> colour card
+  document.addEventListener('error', ev => {
+    const im = ev.target;
+    if (im.tagName !== 'IMG' || !im.dataset.k || im.dataset.done) return;
+    im.dataset.done = 1;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = thumb(im.dataset.k, im.dataset.c, !!im.dataset.big, true);
+    const s = im.closest('.th'); if (s && tmp.firstElementChild) s.replaceWith(tmp.firstElementChild);
+  }, true);
+  // in-site player
+  const dlg = $('pl'), box = $('plbox');
+  const keyOf = h => { let m = h.match(/youtube\.com\/watch\?v=([\w-]{6,20})/); if (m) return ['yt', m[1]]; m = h.match(/nicovideo\.jp\/watch\/(sm\d+)/); return m ? ['nico', m[1]] : null; };
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest('a[href]'); if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button) return;
+    const k = keyOf(a.href); if (!k) return;
+    ev.preventDefault();
+    const v = Object.values(V).find(x => x[k[0]] === k[1]) || {};
+    $('plt').textContent = v.tko || ''; $('pla').textContent = [v.ako, v.tja !== v.tko ? v.tja : ''].filter(Boolean).join(' · ');
+    $('plx').href = a.href; $('plx').textContent = k[0] === 'yt' ? '유튜브에서 보기' : '니코니코에서 보기';
+    const src = k[0] === 'yt' ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(k[1])}?autoplay=1&rel=0&playsinline=1` : `https://embed.nicovideo.jp/watch/${encodeURIComponent(k[1])}?autoplay=1`;
+    box.innerHTML = `<iframe src="${esc(src)}" title="${esc(v.tko || '영상')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    clearInterval(timer);
+    dlg.showModal();
+  });
+  const close = () => { box.innerHTML = ''; if (dlg.open) dlg.close(); tick(); };
+  $('plc').addEventListener('click', close);
+  dlg.addEventListener('close', () => { box.innerHTML = ''; tick(); });
+  dlg.addEventListener('click', ev => { if (ev.target === dlg) close(); });
+}
+render();
+}
+</script>
+</body>
+</html>
