@@ -768,14 +768,15 @@ $('tabs').innerHTML = GROUPS.map(g => g[1].map(tabBtn).join('')).join('<span cla
 const updFavTab = () => { $('tab-fav').textContent = CAT.fav + (FAV.length ? ' ' + FAV.length : ''); };
 updFavTab();
 // 그때 그 노래: 공개 연도별 (커버는 빼고 원곡만)
-const isCover = v => v.cat === 'utaite' || (v.cat === 'vtuber' && v.vt !== 'O');
+const isCover = v => v.cv || (v.cat === 'vtuber' && v.vt !== 'O');
 const BYYEAR = new Map();
+const AKA = {'バルーン': '須田景凪'}; // 같은 사람의 다른 활동명
 { // 같은 곡(일본어 제목+가수)은 가장 이른 공개 연도에 한 번만, 조회수 가장 많은 영상으로
   const best = new Map();
   for (const k of songs) {
     const v = V[k], y = +(v.rel || '').slice(0, 4) || +(v.ry || 0);
     if (!y || y > cy || !v.yt || isCover(v)) continue;
-    const id = (v.tja || v.tko).toLowerCase().replace(/\s+/g, '') + '|' + (v.aja || '').toLowerCase().replace(/\s+/g, '');
+    const id = (v.tja || v.tko).toLowerCase().replace(/\s+/g, '') + '|' + (AKA[v.aja] || v.aja || '').toLowerCase().replace(/\s+/g, '');
     const b = best.get(id);
     if (!b) best.set(id, {y, k});
     else { if (y < b.y) b.y = y; if ((V[b.k].views || 0) < (v.views || 0)) b.k = k; }
