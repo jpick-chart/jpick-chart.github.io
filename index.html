@@ -515,6 +515,7 @@ dialog#menuDlg::backdrop{background:rgba(8,12,18,.55)}
 .iplbtn{display:flex;flex-wrap:wrap;gap:6px}
 .iplbtn a,.iplbtn button{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .iplbtn button:disabled{opacity:.4;cursor:default}
+.iplbtn #plc{width:auto;height:auto;flex:none;font-size:14px}.iplbtn>*{white-space:nowrap}
 .ipl .app{background:#ff0033;border-color:#ff0033;color:#fff}
 .iplopt{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 16px}.iplopt .plmode{min-height:36px;font-size:13px}.iplopt .plmode input{width:18px;height:18px}
 .ipl .pln{margin:0;padding:0 12px 10px;font-size:12px;color:var(--mute);line-height:1.5}
@@ -524,7 +525,7 @@ li.row.playing{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,va
 .card.playing>a:first-of-type,.card.playing>.th{display:none}.card .ipl{border-width:0 0 2px;border-radius:0;box-shadow:none}.card .ipl .pln{display:none}
 .ipl.dock{position:fixed;z-index:60;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px))}
 .ipl.dock .pln{display:none}
-@media(max-width:600px){.ipl.dock{right:8px;left:8px;bottom:8px;width:auto}.iplbtn{width:100%}.iplbtn>*{flex:1;justify-content:center;padding:0 8px}.iplmeta .plt{font-size:16px}}
+@media(max-width:600px){.ipl.dock{right:8px;left:8px;bottom:8px;width:auto}.iplbtn{width:100%;display:grid;grid-template-columns:1fr 1fr}.iplbtn>*,.iplbtn #plc{justify-content:center;padding:0 8px}.iplmeta .plt{font-size:16px}}
 </style>
 </head>
 <body data-cat="jpop">
