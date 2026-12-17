@@ -435,6 +435,9 @@ li.ad-slot{list-style:none;width:auto;margin:6px 0}
 .up{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font-size:12px;padding:2px 8px;cursor:pointer;margin-left:6px}
 .ynote{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 .per button[data-y]{min-width:0}
+.per.yrs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.per.yrs::-webkit-scrollbar{display:none}
+.per.yrs button{flex:0 0 auto;padding:0 12px;font-variant-numeric:tabular-nums}
 .lives{display:grid;gap:12px}
 .live{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .live .dt{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--soft);padding:8px 4px;text-align:center}
@@ -831,9 +834,10 @@ function renderSubs(q) {
 }
 const SYN = {cat: 'total', period: 'all', hidden: []};
 function renderYear(q) {
-  $('ttl').textContent = `${yr}년에 나온 노래`;
-  $('sub').textContent = `${yr}년에 공개된 곡을 지금까지 쌓인 유튜브 조회수로 줄 세웠어요. 커버곡은 빼고 원곡만 담았어요.`;
+  $('ttl').textContent = `${yr}년 그때 그 노래`;
+  $('sub').textContent = `공식 영상이 ${yr}년에 유튜브에 올라온 곡을 지금까지 쌓인 조회수로 줄 세웠어요. 커버곡은 빼고 원곡만 담았어요. 옛날 곡도 공식 영상이 늦게 올라왔으면 그해에 들어가요.`;
   $('per').innerHTML = YEARS.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === yr}">${y}</button>`).join('');
+  { const p = $('per'), b = p.querySelector('[aria-pressed=true]'); if (b) p.scrollLeft = b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2; }
   const all = yearKeys(yr), list = all.filter(k => match(V[k], q)).slice(0, q ? 100 : 30);
   const es = list.map((k, i) => ({rank: q ? all.indexOf(k) + 1 : i + 1, key: k}));
   $('out').innerHTML = es.length ? plBar(list) + `<p class="ynote">${q ? `${yr}년 곡 가운데 '${esc(q)}' 검색 결과예요.` : `TOP 10은 크게, 11~30위는 짧게 보여 드려요.`}</p><ol class="list">${es.map((e, i) => row(e, SYN, i >= 10 || !!q)).join('')}</ol>` : `<p class="empty"><b>${yr}년 곡 가운데 찾는 곡이 없어요</b>검색어를 바꾸거나 다른 해를 골라 보세요.</p>`;
@@ -849,7 +853,7 @@ function renderLive() {
   $('out').innerHTML = left.length ? `<div class="lives">${left.map(x => { const [m, d] = md(x.d[0]), n = dd(x.d[0]), sg = songsOf(x); return `<article class="live"><div class="dt"><small>${x.d[0].slice(0, 4)}</small><b>${m}/${d}</b><small>${x.d.length > 1 ? x.d.length + '회 공연' : ''}</small></div>
    <div><h3>${esc(x.a)}${n >= 0 && n <= 30 ? `<span class="dday">D-${n || 'DAY'}</span>` : ''}</h3><div class="ja" lang="ja">${esc(x.ja)}</div>
    <dl><dt>날짜</dt><dd>${esc(days(x))}${x.note ? ' · ' + esc(x.note) : ''}</dd><dt>장소</dt><dd>${esc(x.at)}</dd>${x.tk ? `<dt>예매</dt><dd>${esc(x.tk)}</dd>` : ''}<dt>출처</dt><dd>${esc(x.src)}</dd></dl>
-   ${sg.length ? `<div class="pre">미리 듣기${sg.map(k => `<a href="${esc(url(V[k]))}" target="_blank" rel="noopener">${esc(V[k].tko)}</a>`).join('')}</div>` : ''}</div></article>`; }).join('')}</div><p class="lnote">공연 시간, 좌석, 예매 일정은 바뀔 수 있어요. 예매 전에 예매처 공지를 꼭 다시 확인해 주세요. ${cm}월 ${cd}일에 확인한 내용이에요.</p>`
+   ${sg.length ? `<div class="pre">미리 듣기${sg.map(k => `<a href="${esc(url(V[k]))}" target="_blank" rel="noopener">${esc(V[k].tko)}</a>`).join('')}</div>` : ''}</div></article>`; }).join('')}</div><p class="lnote">공연 시간, 좌석, 예매 일정은 바뀔 수 있어요. 예매 전에 예매처 공지를 꼭 다시 확인해 주세요. 공연 정보는 2026년 12월 17일에 기사로 확인했어요.</p>`
     : '<p class="empty"><b>지금 확인된 내한 공연이 없어요</b>새 소식이 확인되면 여기에 모아 둘게요.</p>';
 }
 function renderFav(q) {
@@ -862,6 +866,7 @@ function renderFav(q) {
 }
 function render() {
   document.body.dataset.cat = cat;
+  $('per').classList.toggle('yrs', cat === 'year');
   for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.c === cat);
   const view = cat + '-' + per;
   if (view !== lastView) { $('sort').innerHTML = ''; lastView = view; }
