@@ -515,7 +515,7 @@ dialog#menuDlg::backdrop{background:rgba(8,12,18,.55)}
 .iplbtn{display:flex;flex-wrap:wrap;gap:6px}
 .iplbtn a,.iplbtn button{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .iplbtn button:disabled{opacity:.4;cursor:default}
-.iplbtn #plc{width:auto;height:auto;flex:none;font-size:14px}.iplbtn>*{white-space:nowrap}
+.iplbtn #plc{width:auto;height:auto;flex:none;font-size:14px;background:var(--soft)}.iplbtn>*{white-space:nowrap}
 .ipl .app{background:#ff0033;border-color:#ff0033;color:#fff}
 .iplopt{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 16px}.iplopt .plmode{min-height:36px;font-size:13px}.iplopt .plmode input{width:18px;height:18px}
 .ipl .pln{margin:0;padding:0 12px 10px;font-size:12px;color:var(--mute);line-height:1.5}
@@ -1204,7 +1204,7 @@ if (EXT) {
   const blocked = () => {
     const box = $('plbox'); if (!box) return;
     const hasNext = qi >= 0 && qi < queue.length - 1;
-    box.innerHTML = `<div class="iplerr"><b>이 영상은 올린 쪽이 다른 사이트에서 재생을 막아 뒀어요</b><span>YouTube에서는 바로 볼 수 있어요.</span><a class="app" href="${esc(appUrl(curId))}" ${ANDROID ? '' : 'target="_blank" rel="noopener"'}>YouTube에서 보기</a>${hasNext && $('plauto').checked ? '<span class="sm">잠시 뒤 다음 곡으로 넘어가요</span>' : ''}</div>`;
+    box.innerHTML = `<div class="iplerr"><b>이 영상은 여기서 재생되지 않아요</b><span>올린 쪽이 다른 사이트 재생을 막아 뒀거나 YouTube가 잠시 막은 경우예요. YouTube에서는 바로 볼 수 있어요.</span><a class="app" href="${esc(appUrl(curId))}" ${ANDROID ? '' : 'target="_blank" rel="noopener"'}>YouTube에서 보기</a>${hasNext && $('plauto').checked ? '<span class="sm">잠시 뒤 다음 곡으로 넘어가요</span>' : ''}</div>`;
     if (hasNext && $('plauto').checked) { const id = curId; setTimeout(() => { if (curId === id && $('pl') && !$('pl').hidden) step(1); }, 3500); }
   };
   addEventListener('message', ev => {
