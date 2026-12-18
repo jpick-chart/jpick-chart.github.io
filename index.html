@@ -598,7 +598,7 @@ li.row.playing{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,va
  <div class="wrap cols">
   <div>
    <h3>오시차트는요</h3>
-   <p>일본 노래 좋아하는 사람들이 요즘 뭐가 뜨는지, 예전 명곡은 뭐였는지 한곳에서 볼 수 있게 만든 차트예요. 숫자는 모두 유튜브 공식 영상의 조회수를 바탕으로 해요.</p>
+   <p>일본 노래 좋아하는 사람들이 요즘 뭐가 뜨는지, 예전 명곡은 뭐였는지 한곳에서 볼 수 있게 만든 차트예요. 숫자는 유튜브 공식 영상의 조회수를 바탕으로 해요. 유튜브에 공식 영상이 없는 보카로 명곡 몇 곡만 니코니코동화 공식 원본의 조회수를 썼어요.</p>
    <p>지금 보이는 순위는 <span id="checked2"></span> 기준이에요.</p>
    <p id="adtip"><b>광고 없이 듣고 싶다면</b> 유튜브 프리미엄 회원은 맨 위 재생 버튼을 눌러 'YouTube 앱'으로 바꿔 보세요. 곡을 누를 때마다 앱에서 바로 열려 프리미엄이 적용돼요.</p>
   </div>
@@ -618,7 +618,7 @@ li.row.playing{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,va
     <li>위쪽 '전체 메뉴'를 누르면 모든 카테고리와 기간을 한 화면에서 고를 수 있어요. 마지막으로 본 순위는 다음에 들어올 때 그대로 열려요.</li>
     <li>일간 순위는 통합·J-pop·보컬로이드·애니 OST에만, 월간 순위는 보컬로이드에만 있어요. 믿을 만한 집계가 있는 순위만 열어 뒀어요.</li>
     <li>보컬로이드 일간·월간은 순위만 공개돼서 조회수 증가량은 비어 있어요.</li>
-    <li>게임 OST는 가사가 있는 노래만 담았고, 니코니코 동화 영상은 빠져 있어요.</li>
+    <li>게임 OST는 가사가 있는 노래만 담았어요.</li>
     <li>구독자 순위의 기업·개인 구분은 집계 사이트의 분류를 바탕으로 정했어요. 채널 이름의 한글 표기 일부는 일본어 읽기를 자동으로 옮긴 것이라 실제 부르는 이름과 다를 수 있어요.</li>
     <li>버튜버 채널 가운데 일부는 집계 사이트가 채널 주소를 주지 않아, 이름을 누르면 유튜브 검색 결과로 이어져요.</li>
     <li>날짜 앞에 붙은 '약'은 대략 계산한 날짜라는 뜻이에요.</li><li>곡을 누르면 그 곡 바로 아래에서 재생되고, 같은 목록의 이전 곡·다음 곡으로 넘길 수 있어요. 맨 위 추천곡은 화면 아래쪽 작은 플레이어로 재생돼요. 여기서 재생되지 않는 영상은 YouTube 앱에서 열어 주세요.</li><li>'니코니코' 표시가 붙은 곡은 유튜브에 공식 영상이 없어서, 니코니코동화에 올라간 공식 원본의 조회수로 순위를 매겼어요. 재생도 니코니코 플레이어로 돼요.</li>
@@ -1203,7 +1203,7 @@ if (EXT) {
     $('plt').textContent = v.tko || ''; $('pla').textContent = [v.ako, v.tja !== v.tko ? v.tja : ''].filter(Boolean).join(' · ');
     $('plx').href = appUrl(id); $('plx').target = ANDROID && !nc ? '_self' : '_blank';
     $('plx').innerHTML = nc ? '니코니코에서 열기' : YTB; $('plx').classList.toggle('nco', nc);
-    $('plmsg').textContent = nc ? '유튜브에 공식 영상이 없어 니코니코 공식 원본을 니코니코 플레이어로 틀어요. 재생이 안 되면 \'니코니코에서 열기\'를 눌러 주세요.' : PLMSG;
+    $('plmsg').textContent = nc ? '유튜브에 공식 영상이 없어 니코니코 공식 원본을 틀어요. 니코니코 플레이어는 가운데 재생 버튼을 한 번 눌러야 시작돼요. 재생이 안 되면 \'니코니코에서 열기\'를 눌러 주세요.' : PLMSG;
     const src = nc ? `https://embed.nicovideo.jp/watch/${encodeURIComponent(id.slice(3))}?jsapi=1&playerId=1&autoplay=1${start ? '&from=' + start : ''}` : `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${start ? '&start=' + start : ''}${/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
     lastPlay = Date.now(); endedFor = ''; curId = id; curT = start || 0;
     box.innerHTML = `<iframe src="${esc(src)}" title="${esc(v.tko || '영상')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
