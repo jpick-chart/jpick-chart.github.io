@@ -550,9 +550,9 @@ html.v2 .hero h1{font-size:clamp(22px,2.7vw,32px);line-height:1.25;letter-spacin
 html.v2 .hero p{font-size:15px;line-height:1.6;color:var(--mute);margin-top:10px}
 html.v2 .figs{gap:8px;margin-top:16px}
 html.v2 .figs>div{padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-html.v2 .figs b{font-size:19px!important;font-weight:800;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+html.v2 .figs b{white-space:nowrap;font-size:19px!important;font-weight:800;color:var(--ink);-webkit-text-fill-color:var(--ink)}
 html.v2 .figs span{font-size:12px}
-html.v2 .feat{width:100%;max-width:600px;justify-self:end}
+html.v2 .feat{width:100%;max-width:500px;justify-self:end}
 html.v2 .slides{border-radius:14px}
 html.v2 .slide .st{font-size:clamp(17px,2vw,24px)}
 html.v2 .strip{padding:2px 0 14px;border-bottom:1px solid var(--line)}
@@ -577,6 +577,7 @@ html.v2 details.rule{margin-top:8px;font-size:13px}
 html.v2 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 0;overflow:hidden}
 html.v2 .row{border-bottom:1px solid var(--line)!important;background:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
 html.v2 .row:last-child{border-bottom:0!important}
+@media(min-width:861px){html.v2 .row{grid-template-columns:2.4em 2.2em 160px minmax(0,1fr) 7.5em!important;padding:12px 16px!important}html.v2 .row.c{grid-template-columns:2.4em 2.2em 112px minmax(0,1fr) 7.5em!important}}
 html.v2 .row:hover{background:var(--soft)!important}
 html.v2 .rk{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
 html.v2 .row:nth-child(-n+3) .rk{color:var(--sky)}
@@ -589,7 +590,11 @@ html.v2 footer{font-size:14px}
 @media(max-width:600px){
  html.v2 .top{margin-bottom:10px}
  html.v2 .tr .thm{padding:0 10px;font-size:12.5px}
- html.v2 .hero h1{font-size:20px}
+ html.v2 .hero{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ html.v2 .hero h1{font-size:19px}
+ html.v2 .hero h1 br{display:none}
+ html.v2 .figs{display:none!important}
+ html.v2 .feat{max-width:none}
  html.v2 .hero p{display:none}
  html.v2 .figs{margin-top:10px}
  html.v2 .figs>div{padding:6px 8px}
@@ -600,9 +605,11 @@ html.v2 footer{font-size:14px}
  html.v2 .row .in{-webkit-line-clamp:2;font-size:13px}
  html.v2 .ctl label.chk{font-size:13px;padding:0 10px}
 }
+@media(min-width:601px) and (max-width:860px){html.v2 .hero{grid-template-columns:minmax(0,1fr)!important}html.v2 .feat{justify-self:start;max-width:560px}}
 /* preview panel */
-#pv{position:fixed;left:12px;bottom:12px;z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:calc(100% - 24px)}
+#pv{position:fixed;left:12px;bottom:12px;max-width:min(330px,calc(100% - 24px));z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:calc(100% - 24px)}
 #pv b{font-size:12px;color:var(--mute);font-weight:600}
+#pv.min>:not(.tg){display:none}#pv .tg{justify-self:end;min-height:30px!important;padding:0 10px!important;font-size:12px!important}
 #pv .r{display:flex;gap:6px;flex-wrap:wrap}
 #pv button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;cursor:pointer}
 #pv button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -1388,7 +1395,7 @@ if (EXT) {
 render();
 }
 </script>
-<div id="pv" role="region" aria-label="미리보기 비교"><b>미리보기 (아직 사이트에 안 올림)</b><div class="r"><button type="button" data-v="old">지금 화면</button><button type="button" data-v="new" aria-pressed="true">새 화면</button></div><b>로고</b><div class="r"><button type="button" data-l="a" aria-pressed="true">A 둥근 네모 J</button><button type="button" data-l="b">B 기타 피크</button><button type="button" data-l="c">C 글자만</button></div></div>
-<script>{const F={"a": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Cpath d='M14.6 7v6.4a3.1 3.1 0 0 1-5.9 1.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E", "b": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22c-1.3 0-8.7-9.4-9-13.3C2.7 4.8 7 2.5 12 2.5s9.3 2.3 9 6.2C20.7 12.6 13.3 22 12 22z' fill='%2316181d'/%3E%3Cpath d='M13.8 6.8v4.7a2.5 2.5 0 0 1-4.6 1.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E", "c": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Ctext x='12' y='17' font-size='14' font-weight='800' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EJ%3C/text%3E%3C/svg%3E"},h=document.documentElement,p=document.getElementById('pv');const fav=()=>{const l=document.querySelector('link[rel=icon]');if(l&&h.classList.contains('v2'))l.href=F[h.dataset.logo]};fav();p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){h.classList.toggle('v2',b.dataset.v==='new');for(const x of p.querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',x===b)}if(b.dataset.l){h.dataset.logo=b.dataset.l;for(const x of p.querySelectorAll('[data-l]'))x.setAttribute('aria-pressed',x===b)}fav()})}</script>
+<div id="pv" role="region" aria-label="미리보기 비교"><button type="button" class="tg" aria-expanded="true">접기</button><b>미리보기 (아직 사이트에 안 올림)</b><div class="r"><button type="button" data-v="old">지금 화면</button><button type="button" data-v="new" aria-pressed="true">새 화면</button></div><b>로고</b><div class="r"><button type="button" data-l="a" aria-pressed="true">A 둥근 네모 J</button><button type="button" data-l="b">B 기타 피크</button><button type="button" data-l="c">C 글자만</button></div></div>
+<script>{const F={"a": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Cpath d='M14.6 7v6.4a3.1 3.1 0 0 1-5.9 1.3' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E", "b": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22c-1.3 0-8.7-9.4-9-13.3C2.7 4.8 7 2.5 12 2.5s9.3 2.3 9 6.2C20.7 12.6 13.3 22 12 22z' fill='%2316181d'/%3E%3Cpath d='M13.8 6.8v4.7a2.5 2.5 0 0 1-4.6 1.2' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E", "c": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Ctext x='12' y='17' font-size='14' font-weight='800' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EJ%3C/text%3E%3C/svg%3E"},h=document.documentElement,p=document.getElementById('pv');const fav=()=>{const l=document.querySelector('link[rel=icon]');if(l&&h.classList.contains('v2'))l.href=F[h.dataset.logo]};fav();p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('tg')){const m=p.classList.toggle('min');b.textContent=m?'비교 열기':'접기';b.setAttribute('aria-expanded',!m);return}if(b.dataset.v){h.classList.toggle('v2',b.dataset.v==='new');for(const x of p.querySelectorAll('[data-v]'))x.setAttribute('aria-pressed',x===b)}if(b.dataset.l){h.dataset.logo=b.dataset.l;for(const x of p.querySelectorAll('[data-l]'))x.setAttribute('aria-pressed',x===b)}fav()})}</script>
 </body>
 </html>
