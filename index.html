@@ -635,6 +635,15 @@ body.hasmini .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .iplrec .rc span,.iplrec .rc small{max-width:196px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .iplrec .rc span{font-size:14px;font-weight:600}.iplrec .rc small{font-size:12px;color:var(--mute)}
 .ipl.dock .iplrec{display:none}
+.frs{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:12px;font-weight:700;vertical-align:2px}
+.fresh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.fresh p{margin:0;flex:1 1 240px;font-size:14px;line-height:1.5}
+.fresh button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.fresh .x{width:40px;padding:0}
+.herobtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.herobtn button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.herobtn button.pri{background:#fff;color:#141418;border-color:#fff}
+.xh.fr{margin-top:0}
 </style>
 </head>
 <body data-cat="jpop">
@@ -886,6 +895,18 @@ $('track').innerHTML = pool.map(x => tile(x)).join('') + pool.map(x => tile(x, t
 // 즐겨찾기 (이 브라우저에만 저장)
 let FAV = []; try { FAV = JSON.parse(localStorage.getItem('oshi-favs') || '[]').filter(k => typeof k === 'string' && V[k]); } catch (_) { FAV = []; }
 const isFav = k => FAV.includes(k);
+// 지난 방문 뒤 새로 순위에 들어온 곡 (이 브라우저에만 기억해요)
+let FRESH = new Set(), freshFrom = '', freshHide = false;
+try {
+  const cur = [...new Set(D.charts.flatMap(c => c.entries.slice(0, 50).map(e => e.key)).filter(k => k && V[k]))];
+  const s = JSON.parse(localStorage.getItem('jp-seen') || 'null');
+  if (s && s.at && Array.isArray(s.keys)) {
+    if (s.at !== D.checkedAt) { const old = new Set(s.keys); FRESH = new Set(cur.filter(k => !old.has(k))); freshFrom = s.at; localStorage.setItem('jp-seen', JSON.stringify({at: D.checkedAt, keys: cur, fresh: [...FRESH], from: s.at})); }
+    else if (Array.isArray(s.fresh)) { FRESH = new Set(s.fresh.filter(k => V[k])); freshFrom = s.from || ''; }
+  } else localStorage.setItem('jp-seen', JSON.stringify({at: D.checkedAt, keys: cur}));
+} catch (_) {}
+const freshDay = () => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(freshFrom); return m ? `${+m[1]}월 ${+m[2]}일` : '지난번'; };
+const freshList = () => [...FRESH].filter(k => V[k] && (V[k].yt || V[k].nc)).sort((a, b) => (V[b].views || 0) - (V[a].views || 0));
 const favBtn = k => `<button type="button" class="fav" data-fav="${esc(k)}" aria-pressed="${isFav(k)}" aria-label="${isFav(k) ? '내 하트에서 빼기' : '내 하트에 담기'}" title="${isFav(k) ? '내 하트에서 빼기' : '내 하트에 담기'}">${isFav(k) ? '♥' : '♡'}</button>`;
 // tabs
 const CATS = ['total', 'jpop', 'vocaloid', 'anime', 'utaite', 'vtuber', 'drama', 'korea', 'subs', 'new', 'year', 'live', 'fav'];
@@ -989,7 +1010,7 @@ function row(e, ch, compact, extra) {
    ${href ? `<a class="tlink" href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${thumb(e.key, ch.cat)}</a>` : thumb(e.key, ch.cat)}
    <div class="info">
     ${favBtn(e.key)}
-    ${titleBlock(v, href).replace('</div>', why ? '<span class="hot">HOT</span></div>' : '</div>')}
+    ${titleBlock(v, href).replace('</div>', (why ? '<span class="hot">HOT</span>' : '') + (FRESH.has(e.key) ? '<span class="frs" title="지난 방문 뒤 새로 순위에 들어온 곡">새로</span>' : '') + '</div>')}
     ${artistBlock(v)}${krBlock(v)}${extra || ''}
     ${compact && (tags0[0] || tags0[1] || dateTxt(v)) ? `<div class="cm">${esc([tags0[0], tags0[1], dateTxt(v) ? dateTxt(v) + ' 공개' : ''].filter(Boolean).join(' · '))}</div>` : ''}
     ${!compact ? `<p class="in">${esc(introOf(v))}</p>` : ''}
@@ -1074,6 +1095,10 @@ function toList(always) {
   const y = m.getBoundingClientRect().top + scrollY - (n ? n.offsetHeight : 0);
   if (always || scrollY > y) scrollTo({top: Math.max(0, y), behavior: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
 }
+const topNote = q => {
+  if (q || freshHide || !FRESH.size) return '';
+  return `<div class="fresh" role="note"><p>${esc(freshDay())} 업데이트 뒤로 순위에 새로 들어온 곡이 <b>${FRESH.size.toLocaleString('ko-KR')}곡</b> 있어요. 처음 보는 곡에는 '새로' 표시를 붙였어요.</p><button type="button" data-go="new">모아 보기</button><button type="button" class="x" id="freshX" aria-label="이 안내 닫기">✕</button></div>`;
+};
 function render() {
   document.body.dataset.cat = cat;
   $('per').classList.toggle('yrs', cat === 'year');
@@ -1107,7 +1132,9 @@ function render() {
     if (!opts.some(o => o[0] === $('sort').value)) $('sort').innerHTML = opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
     const s = $('sort').value;
     const list = found.filter(x => match(V[x.k], q)).sort((a, b) => s === 'views' ? (V[b.k].views || 0) - (V[a.k].views || 0) : relKey(V[b.k]).localeCompare(relKey(V[a.k])));
-    $('out').innerHTML = list.length ? `<div class="newgrid">${list.map(card).join('')}</div>` : '<p class="empty"><b>찾는 곡이 없어요</b>검색어를 바꿔 보세요.</p>';
+    const fl = q ? [] : freshList();
+    const fh = fl.length ? `<h3 class="xh fr">${esc(freshDay())} 업데이트 뒤 새로 순위에 들어온 곡 ${fl.length.toLocaleString('ko-KR')}곡</h3>` + plBar(fl) + `<div class="newgrid">${fl.slice(0, 12).map(k => card({k, c: V[k].cat || 'jpop', label: '새로 들어온 곡'})).join('')}</div>${fl.length > 12 ? `<p class="cnt">조회수 많은 12곡만 카드로 보여 드려요. 이어 듣기에는 ${Math.min(50, fl.length)}곡이 들어가요.</p>` : ''}<h3 class="xh">최근 2주 안에 공개된 곡</h3>` : '';
+    $('out').innerHTML = fh + (list.length ? plBar(list.map(x => x.k)) + `<div class="newgrid">${list.map(card).join('')}</div>` : '<p class="empty"><b>찾는 곡이 없어요</b>검색어를 바꿔 보세요.</p>');
     return;
   }
   const chs = D.charts.filter(x => x.cat === cat);
@@ -1134,7 +1161,7 @@ function render() {
   if (key !== lastKey) { shown = PAGE; lastKey = key; }
   const big = keep === 'rank' && !q ? 10 : 3;
   const rowsHtml = list.slice(0, shown).map((e, i) => row(e, ch, i >= big) + (ADS_ON && i === 9 ? '<li class="ad-slot" data-ad="list" aria-label="광고"></li>' : '')).join('');
-  $('out').innerHTML = (list.length ? plBar(list.slice(0, shown).map(e => e.key)) + `<p class="cnt">${list.length.toLocaleString('ko-KR')}곡${list.length > shown ? ` 가운데 ${shown}곡을 보여 주고 있어요` : ''}</p><ol class="list">${rowsHtml}</ol>${list.length > shown ? `<button type="button" class="more" id="more">${Math.min(PAGE, list.length - shown)}곡 더 보기</button>` : ''}` : '<p class="empty"><b>조건에 맞는 곡이 없어요</b>검색어나 HOT·신곡·노래방 필터를 바꿔 보세요.</p>')
+  $('out').innerHTML = topNote(q) + (list.length ? plBar(list.slice(0, shown).map(e => e.key)) + `<p class="cnt">${list.length.toLocaleString('ko-KR')}곡${list.length > shown ? ` 가운데 ${shown}곡을 보여 주고 있어요` : ''}</p><ol class="list">${rowsHtml}</ol>${list.length > shown ? `<button type="button" class="more" id="more">${Math.min(PAGE, list.length - shown)}곡 더 보기</button>` : ''}` : '<p class="empty"><b>조건에 맞는 곡이 없어요</b>검색어나 HOT·신곡·노래방 필터를 바꿔 보세요.</p>')
     + (ch.hidden.length ? `<p class="hidnote">${ch.hidden.map(r => r + '위').join(', ')} 곡은 공식 영상을 찾을 때까지 목록에서 빼 두었어요. 순위 번호는 원래 차트 그대로예요.</p>` : '');
   if (q) {
     const seen = new Set(list.map(e => e.key)), best = new Map();
@@ -1224,6 +1251,16 @@ $('sort').addEventListener('change', render);
 $('onlyHot').addEventListener('change', render);
 $('onlyNew').addEventListener('change', render);
 $('onlyKr').addEventListener('change', render);
+document.addEventListener('click', ev => {
+  if (ev.target.closest('#freshX')) { freshHide = true; const f = ev.target.closest('.fresh'); if (f) f.remove(); return; }
+  const g = ev.target.closest('[data-go]'); if (g) goView(g.dataset.go);
+});
+// 첫 화면: 신곡 바로 듣기
+{
+  const nk = [...songs].filter(k => isNew(V[k]) && V[k].yt).sort((a, b) => relKey(V[b]).localeCompare(relKey(V[a])));
+  const ids = [...new Set(nk.map(k => V[k].yt))].slice(0, 30);
+  if (ids.length >= 2) $('figs').insertAdjacentHTML('afterend', `<div class="herobtn">${EXT ? `<button type="button" class="playall pri" data-ids="${esc(ids.join(','))}"><span aria-hidden="true">▶</span> 최근 2주 신곡 ${ids.length}곡 듣기</button>` : ''}<button type="button" data-go="new">신곡 모아 보기</button></div>`);
+}
 // 하트 누르기 / 순서 바꾸기
 document.addEventListener('click', ev => {
   const f = ev.target.closest('[data-fav]');
