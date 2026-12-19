@@ -1259,6 +1259,8 @@ if (EXT) {
     const a = ev.target.closest('a[href]'); if (!a || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button || a.closest('#pl')) return;
     const id = keyOf(a.href); if (!id) return;
     ev.preventDefault();
+    // tapping the song that is already playing closes the player
+    if (id === curId && $('pl') && !$('pl').hidden) return close();
     if (appMode) { if (ANDROID) location.href = appUrl(id); else window.open(watch(id), '_blank', 'noopener'); return; }
     const scope = a.closest('#out, #slides, #track');
     queue = []; const ids = new Set();
