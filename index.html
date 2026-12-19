@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>제이픽 J-Pick · J-pop·보카로 인기 차트</title>
-<meta name="claude:search" content="일본 J-pop, 보컬로이드, 애니메이션 OST, 우타이테·버튜버와 드라마·영화 OST 인기곡 9천여 곡을 유튜브 조회수로 통합·일간·주간·월간·연간·역대 순위로 보여 주는 음악 차트입니다. 영어 제목은 그대로, 일본어 제목은 팬들이 흔히 부르는 한국어 이름으로 적고 원래 표기를 함께 보여 줍니다. 조회수가 급증한 곡의 HOT 표시와 유튜브 채널 구독자 순위가 있고, YouTube 앱으로 바로 여는 재생 모드가 있습니다.">
+<title>제이픽 J-Pick · 오늘 일본에서 제일 많이 듣는 노래</title>
+<meta name="description" content="J-pop부터 보카로, 애니 OST, 우타이테, 버튜버까지. 매일 바뀌는 유튜브 조회수 순위로 일본 신곡을 가장 먼저 만나고, 노래방 번호도 바로 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제이픽 J-Pick · 오늘 일본에서 제일 많이 듣는 노래">
+<meta property="og:description" content="J-pop부터 보카로, 애니 OST, 우타이테, 버튜버까지. 매일 바뀌는 순위로 신곡을 가장 먼저 만나고, 노래방 번호도 바로 확인하세요.">
+<meta name="claude:search" content="일본 J-pop, 보컬로이드, 애니메이션 OST, 우타이테·버튜버와 드라마·영화 OST 인기곡을 유튜브 조회수로 통합·일간·주간·월간·연간·역대 순위로 보여 주는 음악 차트입니다. 영어 제목은 그대로, 일본어 제목은 팬들이 흔히 부르는 한국어 이름으로 적고 원래 표기를 함께 보여 줍니다. 조회수가 급증한 곡의 HOT 표시와 유튜브 채널 구독자 순위가 있고, YouTube 앱으로 바로 여는 재생 모드가 있습니다.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Ctext x='12' y='17' font-size='14' font-weight='800' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -707,8 +711,8 @@ body.hasdock .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
   </div>
   <div class="hero">
    <div>
-    <h1 id="h1">지금 일본에서 뜨는 노래,<br> 순위로 한눈에</h1>
-    <p>J-pop, 보컬로이드, 애니 OST, 우타이테, 버튜버 노래 <b id="nsongs"></b>을 유튜브 조회수로 줄 세웠어요. 오늘 뜨는 곡부터 오래 사랑받은 명곡까지 같이 볼 수 있어요.</p>
+    <h1 id="h1">오늘 일본에서<br> 제일 많이 듣는 노래</h1>
+    <p>J-pop부터 보카로, 애니 OST, 우타이테, 버튜버까지. 매일 바뀌는 순위로 신곡을 가장 먼저 만나고, 노래방 번호도 바로 확인하세요.</p>
     <div class="figs" id="figs"></div>
    </div>
    <section class="feat" aria-roledescription="슬라이드" aria-label="지금 인기곡">
@@ -889,7 +893,7 @@ const byId = (c, p) => D.charts.find(x => x.cat === c && x.period === p) || {ent
 const hotSet = new Set();
 for (const ch of D.charts) if (ch.period === 'weekly' || ch.period === 'daily') for (const e of ch.entries) if (hotWhy(e, ch)) hotSet.add(e.key);
 const songs = new Set(D.charts.flatMap(c => c.entries.map(e => e.key)).filter(Boolean));
-$('nsongs').textContent = songs.size.toLocaleString('ko-KR') + '곡';
+if ($('nsongs')) $('nsongs').textContent = songs.size.toLocaleString('ko-KR') + '곡';
 $('figs').innerHTML = [[songs.size.toLocaleString('ko-KR') + '곡', '차트에 실린 곡'], [hotSet.size + '곡', '지금 뜨는 곡'], [D.channels.length.toLocaleString('ko-KR') + '곳', '구독자 순위에 실린 채널']]
   .map(f => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
 
