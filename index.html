@@ -653,6 +653,18 @@ body.hasmini .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .hints{margin:0 0 12px}.hints p{margin:0 0 8px;font-size:14px}
 .hints .hb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.hints .hb span{font-size:13px;color:var(--mute);margin-right:2px}
 .hint{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+@media(max-width:600px){
+.ipl.dock{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto;align-items:center;border-radius:16px;border-width:1px;box-shadow:0 10px 30px rgba(0,0,0,.25);bottom:calc(8px + env(safe-area-inset-bottom))}
+.ipl.dock .iplbox{grid-row:auto;grid-column:1;width:128px;align-self:stretch;aspect-ratio:auto;min-height:72px}
+.ipl.dock .iplbar{grid-column:2;padding:6px 8px;gap:4px}
+.ipl.dock .plk,.ipl.dock .iplopt,.ipl.dock .pla{display:none}
+.ipl.dock .plt{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipl.dock .iplbtn{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ipl.dock .iplbtn a,.ipl.dock .iplbtn button{min-height:36px;font-size:12px;padding:0 4px;gap:4px}
+.ipl.dock .iplbtn svg{width:16px;height:16px}
+.ipl.dock .iplerr{padding:6px;gap:4px}.ipl.dock .iplerr b,.ipl.dock .iplerr span{display:none}.ipl.dock .iplerr .app{min-height:32px;padding:0 10px;font-size:12px}
+body.hasdock .totop{bottom:calc(140px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body data-cat="jpop">
@@ -1403,7 +1415,7 @@ if (EXT) {
   mini.innerHTML = '<button type="button" id="mgo" class="mgo" title="재생 화면으로 가기"><span class="meq" aria-hidden="true"><i></i><i></i><i></i></span><span class="mtx"><b id="mit"></b><small id="mia"></small></span></button><button type="button" id="mip" class="mb" aria-label="이전 곡">◀</button><button type="button" id="min" class="mb" aria-label="다음 곡">▶</button><button type="button" id="mic" class="mb" aria-label="재생 닫기">✕</button>';
   document.body.appendChild(mini);
   let plSeen = true;
-  const miniUpd = () => { const p = $('pl'); const on = !!(p && !p.hidden && curId && !p.classList.contains('dock') && !plSeen); mini.hidden = !on; document.body.classList.toggle('hasmini', on); if (on && $('plp')) { $('mip').disabled = $('plp').disabled; $('min').disabled = $('pln2').disabled; } };
+  const miniUpd = () => { const p = $('pl'); const on = !!(p && !p.hidden && curId && !p.classList.contains('dock') && !plSeen); mini.hidden = !on; document.body.classList.toggle('hasmini', on); document.body.classList.toggle('hasdock', !!(p && !p.hidden && curId && p.classList.contains('dock'))); if (on && $('plp')) { $('mip').disabled = $('plp').disabled; $('min').disabled = $('pln2').disabled; } };
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { plSeen = es[es.length - 1].isIntersecting; miniUpd(); }) : null;
   // 이 곡을 좋아하면: 같은 가수 곡 먼저, 모자라면 같은 장르·같은 해 인기곡
   const partsOf = a => (a || '').split(/\s*(?:×|&|＆|feat\.|ft\.|、|,| x )\s*/).map(s => s.trim()).filter(Boolean);
