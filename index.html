@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" class="v2" data-logo="c">
+<html lang="ko" data-theme="dark" class="v2" data-logo="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1701,7 +1701,7 @@ if (EXT) {
 {
   const root = document.documentElement, b = document.getElementById('theme');
   const set = m => { root.dataset.theme = m; b.textContent = m === 'dark' ? '밝은 화면' : '어두운 화면'; };
-  let m = 'light'; try { m = localStorage.getItem('chart-theme') || 'light'; } catch (_) {}
+  let m = 'dark'; try { m = localStorage.getItem('chart-theme') || 'dark'; } catch (_) {}
   set(m);
   b.addEventListener('click', () => { const n = root.dataset.theme === 'dark' ? 'light' : 'dark'; set(n); try { localStorage.setItem('chart-theme', n); } catch (_) {} });
 }
