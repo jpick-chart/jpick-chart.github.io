@@ -1345,7 +1345,7 @@ function riseList() {
     const why = hotWhy(e, ch); if (!why) continue;
     const a = ageDays(v), sc = Math.max(e.daily || 0, (e.weekly || 0) / 7, a != null && a > 0 && a <= 30 ? (v.views || 0) / a : 0);
     const o = best.get(e.key);
-    if (!o || sc > o.sc) best.set(e.key, {k: e.key, c: ch.cat === 'total' || ch.cat === 'korea' ? (v.cat || 'jpop') : ch.cat, p: ch.period, rank: e.rank, label: why, sc});
+    if (!o || sc > o.sc) best.set(e.key, {k: e.key, c: ch.cat === 'total' || ch.cat === 'korea' ? (v.cat || 'jpop') : ch.cat, p: ch.period, rank: e.rank, label: /^일간 순위/.test(why) ? CAT[ch.cat] + ' ' + why : /^지난주/.test(why) ? CAT[ch.cat] + ' ' + PER[ch.period] + ' 순위 ' + why : why, sc});
   }
   return [...best.values()];
 }
