@@ -665,6 +665,36 @@ body.hasmini .totop{bottom:calc(84px + env(safe-area-inset-bottom))}
 .ipl.dock .iplerr{padding:6px;gap:4px}.ipl.dock .iplerr b,.ipl.dock .iplerr span{display:none}.ipl.dock .iplerr .app{min-height:32px;padding:0 10px;font-size:12px}
 body.hasdock .totop{bottom:calc(140px + env(safe-area-inset-bottom))}
 }
+body[data-cat=pls]{--acc:var(--subs)}
+.addpl{position:absolute;top:48px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.addpl:hover{background:var(--soft);color:var(--acc)}
+.card .bd .addpl{top:48px}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:0 0 22px}
+.plc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.plc b{font-size:15px;line-height:1.35}.plc small{font-size:12px;color:var(--mute);line-height:1.4}
+.plcov{display:grid;grid-template-columns:1fr 1fr;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--soft);margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.plcov img,.plcov i{display:block;width:100%;height:100%;object-fit:cover}
+.plcov.plus{display:grid;place-items:center;grid-template-columns:1fr;font-size:44px;color:var(--mute);border:2px dashed var(--line);background:none;box-shadow:none}
+.plc:hover .plcov{outline:3px solid var(--acc);outline-offset:2px}
+.plhead{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px}
+.plhead>.plcov{width:min(150px,34vw);flex:none;margin:0}
+.plhb{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.plhb p{margin:0;color:var(--mute);font-size:14px}
+.pll{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.plname{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:700;width:100%;max-width:360px}
+.plact{display:flex;flex-wrap:wrap;gap:8px}.plact .arback{margin:0}
+.hint.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}.hint.danger{color:#d92d20}
+.plmv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.plmv button{min-width:40px;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.plmv button:disabled{opacity:.35;cursor:default}
+.plkeep{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.toast{position:fixed;z-index:72;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast[hidden]{display:none}.toast button{min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+body.hasmini .toast,body.hasdock .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.hasdock .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+.pick{position:fixed;z-index:73;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 20px));max-height:70vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.pick>b{font-size:15px;margin:0 4px 4px}
+.pick button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.pick button small{color:var(--mute);font-weight:400}.pick .x{background:none;justify-content:center}
 </style>
 </head>
 <body data-cat="jpop">
@@ -745,7 +775,7 @@ body.hasdock .totop{bottom:calc(140px + env(safe-area-inset-bottom))}
     <li>아티스트·레이블·공식 채널이 올린 영상만 담았어요. 공식 영상을 찾지 못한 곡은 잠시 빠져 있어요.</li>
     <li>영어 제목은 그대로 두고, 일본어 제목은 나무위키 문서 이름과 한국 팬들이 커버·노래방에서 흔히 쓰는 이름(천본앵, 마음탓, 히바나)으로 적었어요. 일본어 원제나 소리 나는 대로 쓴 이름(센본자쿠라, 코코로나시)으로도 찾을 수 있어요.</li>
     <li>노래방 번호는 나무위키 '노래방 수록 목록', 금영(KY) 공식 유튜브 채널, X의 '노래방 일본곡 신곡 봇' 계정에서 확인한 곡에만 적었어요. 최근 새로 들어온 곡에는 들어온 날짜를 함께 적었어요. 번호가 없는 곡도 노래방에 있을 수 있고, 기계마다 다를 수 있어요.</li>
-    <li>가수 이름을 누르면 그 가수의 노래를 한 화면에 모아 볼 수 있어요. 노래방 번호 옆 '복사'를 누르면 번호가 복사돼요.</li><li>곡을 듣다가 목록을 내리면 화면 아래에 작은 플레이어가 붙어서 다음 곡으로 넘기거나 닫을 수 있어요. 재생 화면 아래에는 비슷한 곡을 골라 드려요.</li><li>다시 들어오면 지난번 업데이트 뒤로 새로 순위에 들어온 곡에 '새로' 표시가 붙어요. 이 기록은 이 브라우저에만 남아요.</li><li>하트를 누른 곡은 이 브라우저에만 저장돼요. 다른 기기나 브라우저에서는 따로 모아야 해요.</li>
+    <li>가수 이름을 누르면 그 가수의 노래를 한 화면에 모아 볼 수 있어요. 노래방 번호 옆 '복사'를 누르면 번호가 복사돼요.</li><li>곡을 듣다가 목록을 내리면 화면 아래에 작은 플레이어가 붙어서 다음 곡으로 넘기거나 닫을 수 있어요. 재생 화면 아래에는 비슷한 곡을 골라 드려요.</li><li>다시 들어오면 지난번 업데이트 뒤로 새로 순위에 들어온 곡에 '새로' 표시가 붙어요. 이 기록은 이 브라우저에만 남아요.</li><li>곡 옆 ＋를 누르면 플레이리스트에 담겨요. '플레이리스트' 탭에서 이름을 바꾸고 순서를 정할 수 있고, '링크로 공유'를 누르면 받은 사람이 링크만 열어도 같은 순서로 들을 수 있어요. 플레이리스트도 이 브라우저에만 저장돼요.</li><li>하트를 누른 곡은 이 브라우저에만 저장돼요. 다른 기기나 브라우저에서는 따로 모아야 해요.</li>
     <li>한국어 제목·가수 이름과 OST·버튜버 분류는 제이픽이 정리한 거라 공식 표기와 다를 수 있어요.</li>
     <li>통합 순위의 일간·주간·연간·역대에는 원곡 가수의 오리지널만 올렸어요. 커버곡까지 모두 보려면 통합의 '커버 포함'을 눌러 보세요.</li>
     <li>위쪽 '전체 메뉴'를 누르면 모든 카테고리와 기간을 한 화면에서 고를 수 있어요. 마지막으로 본 순위는 다음에 들어올 때 그대로 열려요.</li>
@@ -782,9 +812,9 @@ const fmt = n => {
   if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, '') + '만';
   return n.toLocaleString('ko-KR');
 };
-const CAT = {total: '통합', jpop: 'J-pop', vocaloid: '보컬로이드', anime: '애니 OST', utaite: '우타이테', vtuber: '버튜버', drama: '드라마·영화 OST', korea: '한국 출신', subs: '구독자 순위', new: '신곡', year: '그때 그 노래', live: '내한 소식', fav: '내 하트'};
+const CAT = {total: '통합', jpop: 'J-pop', vocaloid: '보컬로이드', anime: '애니 OST', utaite: '우타이테', vtuber: '버튜버', drama: '드라마·영화 OST', korea: '한국 출신', subs: '구독자 순위', new: '신곡', year: '그때 그 노래', live: '내한 소식', fav: '내 하트', pls: '플레이리스트'};
 const PER = {daily: '일간', weekly: '주간', monthly: '월간', yearly: '연간', orig: '오리지널', cover: '커버', all: '역대', every: '커버 포함'};
-const COL = {total: '#a3470f', jpop: '#d1235a', vocaloid: '#087a74', anime: '#4152d6', utaite: '#b8500b', vtuber: '#0b6fa8', drama: '#8d5a00', korea: '#9c2f8f', subs: '#6a3fd1', new: '#d1235a', year: '#2f9be0', live: '#d1235a', fav: '#ff3b5c'};
+const COL = {total: '#a3470f', jpop: '#d1235a', vocaloid: '#087a74', anime: '#4152d6', utaite: '#b8500b', vtuber: '#0b6fa8', drama: '#8d5a00', korea: '#9c2f8f', subs: '#6a3fd1', new: '#d1235a', year: '#2f9be0', live: '#d1235a', fav: '#ff3b5c', pls: '#6a3fd1'};
 const [cy, cm, cd] = D.checkedAt.split('-').map(Number);
 
 // 소개 글: 직접 쓴 글이 없으면 확인된 사실(가수, 공개 연도, 조회수, 분류)만으로 만든다
@@ -928,12 +958,19 @@ try {
   } else localStorage.setItem('jp-seen', JSON.stringify({at: D.checkedAt, keys: cur}));
 } catch (_) {}
 const freshDay = () => { const m = /^\d{4}-(\d{2})-(\d{2})/.exec(freshFrom); return m ? `${+m[1]}월 ${+m[2]}일` : '지난번'; };
+// 플레이리스트 (이 브라우저에만 저장, 서버 없음)
+let PLS = []; try { PLS = (JSON.parse(localStorage.getItem('jp-pl') || '[]') || []).filter(p => p && typeof p.name === 'string' && Array.isArray(p.keys)).map(p => ({id: String(p.id || Math.random().toString(36).slice(2, 9)), name: p.name.slice(0, 40), keys: p.keys.filter(k => typeof k === 'string' && V[k])})); } catch (_) { PLS = []; }
+const savePls = () => { try { localStorage.setItem('jp-pl', JSON.stringify(PLS)); } catch (_) {} };
+const newPl = (name, keys) => { const p = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: (name || '내 플레이리스트').slice(0, 40), keys: [...new Set(keys || [])].filter(k => V[k]).slice(0, 200)}; PLS.push(p); savePls(); return p; };
+let plOpen = '', plRecv = null, plDel = '';
+try { const m = /^#pl=([^/]*)\/(.+)$/.exec(location.hash); if (m) { const ks = [...new Set(decodeURIComponent(m[2]).split(','))].filter(k => V[k]).slice(0, 100); if (ks.length) plRecv = {id: 'recv', name: (decodeURIComponent(m[1]) || '받은 플레이리스트').slice(0, 40), keys: ks, recv: true}; } } catch (_) {}
+const addBtn = k => `<button type="button" class="addpl" data-add="${esc(k)}" aria-label="플레이리스트에 담기" title="플레이리스트에 담기">＋</button>`;
 const freshList = () => [...FRESH].filter(k => V[k] && (V[k].yt || V[k].nc)).sort((a, b) => (V[b].views || 0) - (V[a].views || 0));
 const favBtn = k => `<button type="button" class="fav" data-fav="${esc(k)}" aria-pressed="${isFav(k)}" aria-label="${isFav(k) ? '내 하트에서 빼기' : '내 하트에 담기'}" title="${isFav(k) ? '내 하트에서 빼기' : '내 하트에 담기'}">${isFav(k) ? '♥' : '♡'}</button>`;
 // tabs
-const CATS = ['total', 'jpop', 'vocaloid', 'anime', 'utaite', 'vtuber', 'drama', 'korea', 'subs', 'new', 'year', 'live', 'fav'];
-const GROUPS = [['노래 순위', ['total', 'jpop', 'vocaloid', 'anime', 'utaite', 'vtuber', 'drama', 'korea', 'subs']], ['둘러보기', ['new', 'year', 'live', 'fav']]];
-const DESC = {total: '모든 장르를 합친 순위', jpop: '일본 가수·밴드의 노래', vocaloid: '하츠네 미쿠 같은 보컬로이드 곡', anime: '애니메이션 주제가·삽입곡', utaite: '우타이테가 부른 커버와 오리지널', vtuber: '버튜버의 오리지널과 커버', drama: '드라마·영화 주제가', korea: '한국 출신 버튜버·보카로P의 일본 노래', subs: '음악 유튜브 채널 구독자 수', new: '최근 2주 안에 나온 곡', year: '연도별로 그해 인기곡 돌아보기', live: '일본 가수 내한 공연 일정', fav: '하트를 누른 곡 모음'};
+const CATS = ['total', 'jpop', 'vocaloid', 'anime', 'utaite', 'vtuber', 'drama', 'korea', 'subs', 'new', 'year', 'live', 'fav', 'pls'];
+const GROUPS = [['노래 순위', ['total', 'jpop', 'vocaloid', 'anime', 'utaite', 'vtuber', 'drama', 'korea', 'subs']], ['둘러보기', ['new', 'year', 'live', 'fav', 'pls']]];
+const DESC = {total: '모든 장르를 합친 순위', jpop: '일본 가수·밴드의 노래', vocaloid: '하츠네 미쿠 같은 보컬로이드 곡', anime: '애니메이션 주제가·삽입곡', utaite: '우타이테가 부른 커버와 오리지널', vtuber: '버튜버의 오리지널과 커버', drama: '드라마·영화 주제가', korea: '한국 출신 버튜버·보카로P의 일본 노래', subs: '음악 유튜브 채널 구독자 수', new: '최근 2주 안에 나온 곡', year: '연도별로 그해 인기곡 돌아보기', live: '일본 가수 내한 공연 일정', fav: '하트를 누른 곡 모음', pls: '내가 만든 목록과 추천 목록'};
 const tabBtn = c => `<button role="tab" id="tab-${c}" data-c="${c}" aria-selected="false" title="${DESC[c]}">${CAT[c]}</button>`;
 $('tabs').innerHTML = GROUPS.map(g => g[1].map(tabBtn).join('')).join('<span class="tsep" aria-hidden="true"></span>');
 const updFavTab = () => { $('tab-fav').textContent = CAT.fav + (FAV.length ? ' ' + FAV.length : ''); };
@@ -982,6 +1019,7 @@ const readHash = () => {
   if (CATS.includes(c)) { cat = c; if (c === 'year') { if (YEARS.includes(+p)) yr = +p; } else per = perList(c).includes(p) ? p : defPer(c); }
 };
 readHash();
+if (plRecv) { cat = 'pls'; plOpen = 'recv'; }
 const SORTS = [['rank', '순위순'], ['daily', '어제 조회수 많은 순'], ['weekly', '이번 주 조회수 많은 순'], ['views', '누적 조회수 많은 순'], ['move', '많이 오른 순'], ['date', '최신 공개순']];
 const moveVal = e => typeof e.prev === 'number' ? e.prev - e.rank : e.prev === 'new' ? 0.5 : e.prev === 're' ? 0.4 : -99;
 const relKey = v => (v.rel || '').padEnd(10, '0');
@@ -1000,7 +1038,7 @@ const krBlock = v => v.kr ? `<div class="krl"><b>노래방</b>${esc(v.kr)}<butto
 const plBar = keys => {
   const ids = [...new Set(keys.map(k => V[k] && V[k].yt).filter(Boolean))].slice(0, 50);
   if (ids.length < 2) return '';
-  return `<div class="plbar">${EXT ? `<button type="button" class="playall" data-ids="${esc(ids.join(','))}"><span aria-hidden="true">▶</span> 위에서부터 ${ids.length}곡 이어 듣기</button>` : ''}<a class="ytlist" href="https://www.youtube.com/watch_videos?video_ids=${esc(ids.join(','))}" target="_blank" rel="noopener">YouTube 재생목록으로 열기</a><small>지금 보이는 순서대로 최대 50곡</small></div>`;
+  return `<div class="plbar">${cat !== 'pls' ? `<button type="button" class="plkeep" data-plkeep="${esc(keys.filter(k => V[k] && V[k].yt).slice(0, 50).join(','))}">＋ 플레이리스트로 저장</button>` : ''}${EXT ? `<button type="button" class="playall" data-ids="${esc(ids.join(','))}"><span aria-hidden="true">▶</span> 위에서부터 ${ids.length}곡 이어 듣기</button>` : ''}<a class="ytlist" href="https://www.youtube.com/watch_videos?video_ids=${esc(ids.join(','))}" target="_blank" rel="noopener">YouTube 재생목록으로 열기</a><small>지금 보이는 순서대로 최대 50곡</small></div>`;
 };
 function delta(e, ch) {
   if (ch.cat === 'jpop' && ch.period === 'weekly') return '<span class="eq" title="다음 갱신부터 계산">—</span>';
@@ -1031,7 +1069,7 @@ function row(e, ch, compact, extra) {
    <span class="dl">${delta(e, ch)}</span>
    ${href ? `<a class="tlink" href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${thumb(e.key, ch.cat)}</a>` : thumb(e.key, ch.cat)}
    <div class="info">
-    ${favBtn(e.key)}
+    ${favBtn(e.key)}${addBtn(e.key)}
     ${titleBlock(v, href).replace('</div>', (why ? '<span class="hot">HOT</span>' : '') + (FRESH.has(e.key) ? '<span class="frs" title="지난 방문 뒤 새로 순위에 들어온 곡">새로</span>' : '') + '</div>')}
     ${artistBlock(v)}${krBlock(v)}${extra || ''}
     ${compact && (tags0[0] || tags0[1] || dateTxt(v)) ? `<div class="cm">${esc([tags0[0], tags0[1], dateTxt(v) ? dateTxt(v) + ' 공개' : ''].filter(Boolean).join(' · '))}</div>` : ''}
@@ -1044,7 +1082,7 @@ function row(e, ch, compact, extra) {
 function card(x) {
   const v = V[x.k], href = url(v);
   return `<div class="card" style="--c:${COL[x.c]}">${href ? `<a href="${esc(href)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="display:block">${thumb(x.k, x.c)}</a>` : thumb(x.k, x.c)}
-   <div class="bd">${favBtn(x.k)}<span class="k">${x.label || `${CAT[x.c]} ${PER[x.p]} ${x.rank}위`}</span>${titleBlock(v, href)}${artistBlock(v)}${krBlock(v)}
+   <div class="bd">${favBtn(x.k)}${addBtn(x.k)}<span class="k">${x.label || `${CAT[x.c]} ${PER[x.p]} ${x.rank}위`}</span>${titleBlock(v, href)}${artistBlock(v)}${krBlock(v)}
    <div class="d">${esc([dateTxt(v) ? dateTxt(v) + ' 공개' : '', v.views != null ? '누적 ' + fmt(v.views) + '회' : ''].filter(Boolean).join(' · '))}</div><p class="in">${esc(introOf(v))}</p></div></div>`;
 }
 const AVOK = /^https:\/\/yt3\.(ggpht|googleusercontent)\.com\/[\w\-=\/.]+$/;
@@ -1140,6 +1178,76 @@ const hintOf = (ch, list, q, keep) => {
   if (!bits.length && !up) return '';
   return `<div class="hints">${up ? `<p>${ch.period === 'daily' ? '어제' : '지난번'}보다 가장 많이 오른 곡은 <b>${esc(V[up.key].tko)}</b>예요 (▲${up.prev - up.rank}).</p>` : ''}${bits.length ? `<div class="hb"><span>이 순위에서 골라 보기</span>${bits.join('')}</div>` : ''}</div>`;
 };
+const plUrl = p => location.href.split('#')[0] + '#pl=' + encodeURIComponent(p.name) + '/' + encodeURIComponent(p.keys.slice(0, 100).join(','));
+const uniqSongs = ks => { const s = new Set(); return ks.filter(k => { const v = V[k], id = (v.tja || v.tko || '').toLowerCase().replace(/\s+/g, '') + '|' + (v.aja || '').toLowerCase(); if (s.has(id)) return false; s.add(id); return true; }); };
+let RECS = null;
+const REC = () => RECS || (RECS = (() => {
+  const top = (c, p, n) => { const ch = D.charts.find(x => x.cat === c && x.period === p); return ch ? uniqSongs(ch.entries.map(e => e.key).filter(k => k && V[k] && V[k].yt)).slice(0, n) : []; };
+  const by = (f, n) => uniqSongs([...songs].filter(k => V[k].yt && f(V[k])).sort((a, b) => (V[b].views || 0) - (V[a].views || 0))).slice(0, n);
+  return [
+    {id: 'rec:hot', name: '지금 일본에서 뜨는 노래', note: '통합 주간 순위 위에서부터', keys: top('total', 'weekly', 30)},
+    {id: 'rec:new', name: '최근 2주 신곡', note: '모든 순위의 새 곡, 최신순', keys: uniqSongs([...songs].filter(k => isNew(V[k]) && V[k].yt).sort((a, b) => relKey(V[b]).localeCompare(relKey(V[a])))).slice(0, 30)},
+    {id: 'rec:voca', name: '올해의 보카로 히트곡', note: `${cy}년 공개 보컬로이드, 조회수순`, keys: by(v => v.cat === 'vocaloid' && !v.cv && String(v.rel || v.ry || '').startsWith(String(cy)), 30)},
+    {id: 'rec:anime', name: '애니 OST 입문', note: '조회수 많은 애니 주제가', keys: by(v => v.cat === 'anime' && !v.cv, 30)},
+    {id: 'rec:kara', name: '노래방에서 부르기 좋은 곡', note: '노래방 번호 있는 인기곡', keys: by(v => v.kr && !v.cv, 30)},
+    {id: 'rec:utaite', name: '우타이테 명곡', note: '우타이테 역대 순위 위에서부터', keys: top('utaite', 'all', 30)},
+    {id: 'rec:vt', name: '버튜버 오리지널', note: '버튜버가 직접 낸 곡, 조회수순', keys: by(v => v.cat === 'vtuber' && v.vt === 'O', 30)},
+    {id: 'rec:korea', name: '한국 출신이 부른 일본 노래', note: '한국 출신 역대 순위 위에서부터', keys: top('korea', 'all', 30)}
+  ].filter(p => p.keys.length >= 5);
+})());
+const cover = p => { const ks = p.keys.slice(0, 4); return `<span class="plcov" aria-hidden="true">${[0, 1, 2, 3].map(i => { const v = V[ks[i]]; return v && v.th ? `<img src="thumbs/${esc(v.yt)}.jpg" alt="" loading="lazy">` : v && v.yt && EXT ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/mqdefault.jpg" alt="" loading="lazy">` : `<i style="background:hsl(${hue((ks[i] || '') + p.name + i)} 55% 48%)"></i>`; }).join('')}</span>`; };
+const plAll = () => [...PLS, ...REC(), ...(plRecv ? [plRecv] : [])];
+function renderPls(q) {
+  const p = plOpen && plAll().find(x => x.id === plOpen);
+  if (p) return renderPl(p, q);
+  plOpen = '';
+  $('ttl').textContent = '플레이리스트';
+  $('sub').textContent = '곡 옆의 ＋를 누르면 내 플레이리스트에 담겨요. 만든 목록은 링크 하나로 친구에게 보낼 수 있어요. 목록은 이 브라우저에만 저장돼요.';
+  const pc = x => `<button type="button" class="plc" data-plo="${esc(x.id)}">${cover(x)}<b>${esc(x.name)}</b><small>${x.keys.length}곡${x.note ? ' · ' + esc(x.note) : ''}</small></button>`;
+  $('out').innerHTML = `<h3 class="xh fr">내 플레이리스트</h3><div class="plgrid">${PLS.map(pc).join('')}<button type="button" class="plc" id="plNew">${'<span class="plcov plus" aria-hidden="true">＋</span>'}<b>새 플레이리스트</b><small>이름을 붙여 만들어요</small></button></div>${PLS.length ? '' : '<p class="cnt">아직 만든 목록이 없어요. 순위에서 곡 옆 ＋를 누르면 \'내 플레이리스트\'가 저절로 만들어져요.</p>'}<h3 class="xh">제이픽 추천 플레이리스트</h3><div class="plgrid">${REC().map(pc).join('')}</div>`;
+}
+function renderPl(p, q) {
+  const mine = PLS.includes(p);
+  $('ttl').textContent = p.name;
+  $('sub').textContent = p.recv ? '친구가 보낸 플레이리스트예요. 마음에 들면 내 것으로 저장해 두세요.' : mine ? '↑↓로 순서를 바꾸고 ✕로 뺄 수 있어요. 바꾼 내용은 바로 저장돼요.' : `${p.note ? p.note + '. ' : ''}제이픽이 순위 자료로 만든 목록이에요. 내 것으로 저장하면 곡을 빼거나 더할 수 있어요.`;
+  const list = p.keys.filter(k => V[k] && match(V[k], q));
+  const mv = k => { const i = p.keys.indexOf(k); return `<span class="plmv"><button type="button" data-plmv="-1" data-k="${esc(k)}" aria-label="위로"${i ? '' : ' disabled'}>↑</button><button type="button" data-plmv="1" data-k="${esc(k)}" aria-label="아래로"${i < p.keys.length - 1 ? '' : ' disabled'}>↓</button><button type="button" data-plrm="${esc(k)}">✕ 빼기</button></span>`; };
+  $('out').innerHTML = `<div class="plhead">${cover(p)}<div class="plhb">${mine ? `<label class="pll">플레이리스트 이름<input type="text" id="plName" class="plname" maxlength="40" value="${esc(p.name)}"></label>` : ''}<p>${p.keys.length}곡</p><div class="plact"><button type="button" class="arback" data-plo="">← 플레이리스트 목록</button>${mine ? '' : `<button type="button" class="hint pri" data-plsave="${esc(p.id)}">내 것으로 저장</button>`}${p.keys.length ? `<button type="button" class="hint" data-plshare="${esc(p.id)}">링크로 공유</button>` : ''}${mine ? `<button type="button" class="hint danger" data-pldel="${esc(p.id)}">${plDel === p.id ? '한 번 더 누르면 지워져요' : '삭제'}</button>` : ''}</div></div></div>`
+    + (list.length ? plBar(list) + `<ol class="list">${list.map((k, i) => row({rank: p.keys.indexOf(k) + 1, key: k}, SYN, i >= 10, mine ? mv(k) : '')).join('')}</ol>` : `<p class="empty"><b>${q ? '찾는 곡이 없어요' : '아직 담긴 곡이 없어요'}</b>${q ? '검색어를 바꿔 보세요.' : '순위에서 곡 옆 ＋를 누르면 여기에 담겨요.'}</p>`);
+}
+const copyText = (s, done) => { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(done, done); return; } } catch (_) {} try { const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); } catch (_) {} done(); };
+let toastT = 0;
+const toast = (msg, go) => { let t = $('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.innerHTML = `<span>${esc(msg)}</span>${go ? `<button type="button" data-plo="${esc(go)}">보기</button>` : ''}`; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4000); };
+const closePick = () => { const k = $('plPick'); if (k) k.remove(); };
+const addTo = (p, k) => { if (p.keys.includes(k)) return toast(`이미 '${p.name}'에 있어요`, p.id); p.keys.push(k); savePls(); toast(`'${p.name}'에 담았어요`, p.id); if (cat === 'pls' && plOpen === p.id) render(); };
+const pickFor = k => { closePick(); const d = document.createElement('div'); d.id = 'plPick'; d.className = 'pick'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '담을 플레이리스트 고르기'); d.innerHTML = `<b>어느 플레이리스트에 담을까요?</b>${PLS.map(p => `<button type="button" data-pick="${esc(p.id)}" data-k="${esc(k)}">${esc(p.name)}<small>${p.keys.includes(k) ? '이미 있어요' : p.keys.length + '곡'}</small></button>`).join('')}<button type="button" data-pick="new" data-k="${esc(k)}">＋ 새 플레이리스트에 담기</button><button type="button" class="x" data-pick="">닫기</button>`; document.body.appendChild(d); const f = d.querySelector('button'); if (f) f.focus(); };
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && $('plPick')) { closePick(); ev.stopPropagation(); } }, true);
+document.addEventListener('input', ev => { if (ev.target.id !== 'plName') return; const p = PLS.find(x => x.id === plOpen); if (!p) return; p.name = ev.target.value.trim().slice(0, 40) || '이름 없는 플레이리스트'; $('ttl').textContent = p.name; savePls(); });
+document.addEventListener('click', ev => {
+  const t = ev.target;
+  const ad = t.closest('[data-add]');
+  if (ad) { const k = ad.dataset.add; if (!V[k]) return; if (!PLS.length) addTo(newPl('내 플레이리스트'), k); else if (PLS.length === 1) addTo(PLS[0], k); else pickFor(k); return; }
+  const pk = t.closest('[data-pick]');
+  if (pk) { const id = pk.dataset.pick, k = pk.dataset.k; closePick(); if (!id) return; addTo(id === 'new' ? newPl(`플레이리스트 ${PLS.length + 1}`) : PLS.find(x => x.id === id), k); return; }
+  if ($('plPick') && !t.closest('#plPick')) closePick();
+  const po = t.closest('[data-plo]');
+  if (po) { const id = po.dataset.plo; if (cat !== 'pls' || artQ) goView('pls'); plOpen = id; plDel = ''; render(); toList(true); const tt = $('toast'); if (tt && po.closest('#toast')) tt.hidden = true; return; }
+  if (t.closest('#plNew')) { const p = newPl(`플레이리스트 ${PLS.length + 1}`); plOpen = p.id; render(); toList(true); const n = $('plName'); if (n) { n.focus(); n.select(); } return; }
+  const kp = t.closest('[data-plkeep]');
+  if (kp) { const ks = kp.dataset.plkeep.split(',').filter(k => V[k]); if (!ks.length) return; const p = newPl($('ttl').textContent, ks); toast(`'${p.name}' ${p.keys.length}곡을 플레이리스트로 저장했어요`, p.id); return; }
+  const sv = t.closest('[data-plsave]');
+  if (sv) { const s = plAll().find(x => x.id === sv.dataset.plsave); if (!s) return; const p = newPl(s.name, s.keys); if (s.recv) { plRecv = null; try { history.replaceState(null, '', '#pls'); } catch (_) {} } plOpen = p.id; render(); toast('내 플레이리스트에 저장했어요'); return; }
+  const sh = t.closest('[data-plshare]');
+  if (sh) { const p = plAll().find(x => x.id === sh.dataset.plshare); if (!p) return; const u = plUrl(p), title = `${p.name} (${p.keys.length}곡) · 제이픽`;
+    if (navigator.share) { navigator.share({title, text: title, url: u}).catch(() => {}); return; }
+    copyText(u, () => toast('링크를 복사했어요. 받은 사람은 열자마자 이어 들을 수 있어요')); return; }
+  const dl = t.closest('[data-pldel]');
+  if (dl) { const id = dl.dataset.pldel; if (plDel !== id) { plDel = id; render(); return; } PLS = PLS.filter(x => x.id !== id); savePls(); plDel = ''; plOpen = ''; render(); toast('플레이리스트를 지웠어요'); return; }
+  const mvb = t.closest('[data-plmv]');
+  if (mvb) { const p = PLS.find(x => x.id === plOpen); if (!p) return; const k = mvb.dataset.k, i = p.keys.indexOf(k), j = i + +mvb.dataset.plmv; if (i < 0 || j < 0 || j >= p.keys.length) return; p.keys.splice(i, 1); p.keys.splice(j, 0, k); savePls(); render(); const b = [...document.querySelectorAll(`[data-plmv="${mvb.dataset.plmv}"]`)].find(x => x.dataset.k === k); if (b && !b.disabled) b.focus({preventScroll: false}); return; }
+  const rm = t.closest('[data-plrm]');
+  if (rm) { const p = PLS.find(x => x.id === plOpen); if (!p) return; p.keys = p.keys.filter(x => x !== rm.dataset.plrm); savePls(); render(); return; }
+});
 const topNote = q => {
   if (q || freshHide || !FRESH.size) return '';
   return `<div class="fresh" role="note"><p>${esc(freshDay())} 업데이트 뒤로 순위에 새로 들어온 곡이 <b>${FRESH.size.toLocaleString('ko-KR')}곡</b> 있어요. 처음 보는 곡에는 '새로' 표시를 붙였어요.</p><button type="button" data-go="new">모아 보기</button><button type="button" class="x" id="freshX" aria-label="이 안내 닫기">✕</button></div>`;
@@ -1153,15 +1261,15 @@ function render() {
   if (view !== lastView) { $('sort').innerHTML = ''; lastView = view; }
   const q = $('q').value.trim().toLowerCase();
   if (artQ) return renderArtist();
-  const isSubs = cat === 'subs', isNewTab = cat === 'new', special = ['year', 'live', 'fav'].includes(cat);
-  $('per').hidden = isSubs || isNewTab || cat === 'live' || cat === 'fav';
+  const isSubs = cat === 'subs', isNewTab = cat === 'new', special = ['year', 'live', 'fav', 'pls'].includes(cat);
+  $('per').hidden = isSubs || isNewTab || cat === 'live' || cat === 'fav' || cat === 'pls';
   $('rule').hidden = isSubs || special;
   $('hotWrap').hidden = isSubs || isNewTab || special;
   $('newWrap').hidden = isSubs || isNewTab || special;
   $('krWrap').hidden = isSubs || isNewTab || special;
   $('sort').hidden = isSubs || special;
   $('ctl').hidden = cat === 'live';
-  if (special) { $('chips').innerHTML = ''; $('chips').setAttribute('aria-label', '채널 종류'); return cat === 'year' ? renderYear(q) : cat === 'live' ? renderLive() : renderFav(q); }
+  if (special) { $('chips').innerHTML = ''; $('chips').setAttribute('aria-label', '채널 종류'); return cat === 'year' ? renderYear(q) : cat === 'live' ? renderLive() : cat === 'pls' ? renderPls(q) : renderFav(q); }
   if (isSubs) {
     $('ttl').textContent = '음악 유튜브 채널 구독자 순위';
     $('sub').textContent = subf === 'korea' ? '한국 출신으로 근거가 확인된 채널만 모았어요. 일본 노래를 꾸준히 올린 스텔라이브 버튜버, 라온·다즈비·헤비 같은 우타이테, TAK·트랩칙 같은 보카로P예요. 새로 넣은 채널의 구독자 수는 유튜브 채널 검색 결과(2026년 12월 19일, 유튜브가 반올림한 값)예요. 채널 이름 옆 \'한국 출신\'에 마우스를 올리면 근거가 보여요.' : '일본 음악 채널을 기업과 개인으로 나눴습니다. 개인은 가수·밴드 같은 아티스트, 커버로 활동하는 우타이테, 보컬로이드 곡을 만드는 보카로P, 노래하는 버튜버로 다시 나눴어요. 숫자는 achikochi·ranking.net·Social Blade·HypeAuditor·StarNgage·User Local 버튜버 순위 집계(2026년 12월 13~17일)예요.';
@@ -1221,9 +1329,9 @@ function render() {
     if (more.length) $('out').insertAdjacentHTML('beforeend', `<h3 class="xh">다른 순위에서 찾은 곡 ${more.length.toLocaleString('ko-KR')}곡${more.length > 24 ? ' (조회수 많은 24곡)' : ''}</h3><div class="newgrid">${more.slice(0, 24).map(card).join('')}</div>`);
   }
 }
-const setHash = () => { const h = cat + (cat === 'year' ? '-' + yr : ['subs', 'new', 'live', 'fav'].includes(cat) ? '' : '-' + per); try { history.replaceState(null, '', '#' + h); } catch (_) {} try { localStorage.setItem('oshi-last', h); } catch (_) {} };
+const setHash = () => { const h = cat + (cat === 'year' ? '-' + yr : ['subs', 'new', 'live', 'fav', 'pls'].includes(cat) ? '' : '-' + per); try { history.replaceState(null, '', '#' + h); } catch (_) {} try { localStorage.setItem('oshi-last', h); } catch (_) {} };
 const goView = (c, p) => {
-  artQ = '';
+  artQ = ''; plOpen = ''; plDel = '';
   cat = c;
   if (p && perList(c).includes(p)) per = p;
   else if (!perList(cat).includes(per) || !byId(cat, per).entries.length) per = defPer(cat);
@@ -1412,7 +1520,7 @@ if (EXT) {
   const PLHTML = `<div class="iplbox" id="plbox"></div><div class="iplbar"><div class="iplmeta"><span id="plk" class="plk"></span><b id="plt" class="plt"></b><span id="pla" class="pla"></span></div><div class="iplbtn"><button type="button" id="plp">◀ 이전</button><button type="button" id="pln2">다음 ▶</button><a id="plx" class="app" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><rect x="1" y="4" width="22" height="16" rx="5" fill="#fff"/><path d="M10 8.5v7l6-3.5z" fill="#ff0033"/></svg>YouTube 앱</a><button type="button" id="plc">✕ 닫기</button></div><div class="iplopt"><label class="plmode"><input type="checkbox" id="plauto"> 다 들으면 다음 곡</label><label class="plmode"><input type="checkbox" id="plmodec"> 앞으로 YouTube 앱에서 열기</label></div></div><p class="pln" id="plmsg"></p><div class="iplrec" id="plrec" hidden></div>`;
   // 미니 플레이어: 재생 중인 곡이 화면 밖으로 나가면 아래에 작게 붙어요
   const mini = document.createElement('div'); mini.id = 'mini'; mini.className = 'mini'; mini.hidden = true; mini.setAttribute('role', 'region'); mini.setAttribute('aria-label', '재생 중인 곡');
-  mini.innerHTML = '<button type="button" id="mgo" class="mgo" title="재생 화면으로 가기"><span class="meq" aria-hidden="true"><i></i><i></i><i></i></span><span class="mtx"><b id="mit"></b><small id="mia"></small></span></button><button type="button" id="mip" class="mb" aria-label="이전 곡">◀</button><button type="button" id="min" class="mb" aria-label="다음 곡">▶</button><button type="button" id="mic" class="mb" aria-label="재생 닫기">✕</button>';
+  mini.innerHTML = '<button type="button" id="mgo" class="mgo" title="재생 화면으로 가기"><span class="meq" aria-hidden="true"><i></i><i></i><i></i></span><span class="mtx"><b id="mit"></b><small id="mia"></small></span></button><button type="button" id="miadd" class="mb" aria-label="플레이리스트에 담기" title="플레이리스트에 담기">＋</button><button type="button" id="mip" class="mb" aria-label="이전 곡">◀</button><button type="button" id="min" class="mb" aria-label="다음 곡">▶</button><button type="button" id="mic" class="mb" aria-label="재생 닫기">✕</button>';
   document.body.appendChild(mini);
   let plSeen = true;
   const miniUpd = () => { const p = $('pl'); const on = !!(p && !p.hidden && curId && !p.classList.contains('dock') && !plSeen); mini.hidden = !on; document.body.classList.toggle('hasmini', on); document.body.classList.toggle('hasdock', !!(p && !p.hidden && curId && p.classList.contains('dock'))); if (on && $('plp')) { $('mip').disabled = $('plp').disabled; $('min').disabled = $('pln2').disabled; } };
@@ -1438,7 +1546,7 @@ if (EXT) {
   const keyOf = h => { const m = h.match(/youtube\.com\/watch\?v=([\w-]{6,20})/); if (m) return m[1]; const n = h.match(/nicovideo\.jp\/watch\/(sm\d+)/); return n ? 'nc:' + n[1] : null; };
   const isNc = id => id.startsWith('nc:');
   let queue = [], qi = -1, curT = 0, curId = '', homeOut = false;
-  const label = a => { if (!a) return [`${CAT[cat] || '제이픽'} 이어 듣기`, COL[cat] || COL.jpop]; const s = a.closest('.slide'); if (s) return [s.querySelector('.chip').textContent, s.style.getPropertyValue('--c')]; const r = a.closest('li.row'); if (r) return [`${CAT[cat]} ${PER[per] && !['subs', 'new'].includes(cat) ? PER[per] + ' ' : ''}${r.querySelector('.rk').textContent}위`, COL[cat]]; const c = a.closest('.card'); if (c) return [c.querySelector('.k').textContent, c.style.getPropertyValue('--c')]; return ['인기곡', COL[cat]]; };
+  const label = a => { const own = cat === 'pls' || cat === 'fav' || artQ; if (!a) return [`${own ? $('ttl').textContent : CAT[cat] || '제이픽'} 이어 듣기`, COL[cat] || COL.jpop]; { const r0 = a.closest('li.row'); if (r0 && own) return [`${$('ttl').textContent} ${r0.querySelector('.rk').textContent}번째`, COL[cat] || COL.jpop]; } const s = a.closest('.slide'); if (s) return [s.querySelector('.chip').textContent, s.style.getPropertyValue('--c')]; const r = a.closest('li.row'); if (r) return [`${CAT[cat]} ${PER[per] && !['subs', 'new'].includes(cat) ? PER[per] + ' ' : ''}${r.querySelector('.rk').textContent}위`, COL[cat]]; const c = a.closest('.card'); if (c) return [c.querySelector('.k').textContent, c.style.getPropertyValue('--c')]; return ['인기곡', COL[cat]]; };
   const ANDROID = /Android/i.test(navigator.userAgent);
   const watch = id => isNc(id) ? 'https://www.nicovideo.jp/watch/' + encodeURIComponent(id.slice(3)) : 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
   const appUrl = id => isNc(id) ? watch(id) : ANDROID ? `intent://www.youtube.com/watch?v=${encodeURIComponent(id)}#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=${encodeURIComponent(watch(id))};end` : watch(id);
@@ -1474,7 +1582,7 @@ if (EXT) {
     $('plx').href = appUrl(id); $('plx').target = ANDROID && !nc ? '_self' : '_blank';
     $('plx').innerHTML = nc ? '니코니코에서 열기' : YTB; $('plx').classList.toggle('nco', nc);
     { const ds = v.tko ? introOf(v) : ''; $('plmsg').textContent = nc ? (ds ? ds + ' ' : '') + '니코니코 플레이어는 가운데 재생 버튼을 한 번 눌러야 시작돼요.' : ds; $('plmsg').hidden = !$('plmsg').textContent; }
-    $('mit').textContent = v.tko || ''; $('mia').textContent = v.ako || '';
+    $('mit').textContent = v.tko || ''; $('mia').textContent = v.ako || ''; { const kk = Object.keys(V).find(k => V[k] === v); if (kk) $('miadd').dataset.add = kk; else delete $('miadd').dataset.add; }
     { const rc = v.tko ? recOf(id, v) : []; $('plrec').innerHTML = rc.length ? `<b>이 곡을 좋아하면</b><div class="rl">${rc.map(k => `<button type="button" class="rc" data-rk="${esc(k)}"><span>${esc(V[k].tko)}</span><small>${esc(V[k].ako || '')}</small></button>`).join('')}</div>` : ''; $('plrec').hidden = !rc.length; }
     const src = nc ? `https://embed.nicovideo.jp/watch/${encodeURIComponent(id.slice(3))}?jsapi=1&playerId=1&autoplay=1${start ? '&from=' + start : ''}` : `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${start ? '&start=' + start : ''}${/^https?:/.test(location.origin) ? '&origin=' + encodeURIComponent(location.origin) : ''}`;
     lastPlay = Date.now(); endedFor = ''; curId = id; curT = start || 0;
