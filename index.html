@@ -469,6 +469,7 @@ dialog#cardDlg::backdrop{background:rgba(0,0,0,.6)}
 
 /* round 15: menu convenience */
 nav .wrap.navin{display:flex;align-items:stretch;gap:0;overflow:visible;padding-top:0;padding-bottom:0}
+.tabsc.dragging{scroll-behavior:auto;cursor:grabbing;user-select:none}.tabsc.dragging button{pointer-events:none}
 .tabsc{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
 .tabsc::-webkit-scrollbar{display:none}
 .tabsc.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
@@ -1037,6 +1038,18 @@ const goView = (c, p) => {
   else if (!perList(cat).includes(per) || !byId(cat, per).entries.length) per = defPer(cat);
   render(); setHash(); toList();
 };
+// drag with the mouse to scroll a sideways strip (PC); a drag never counts as a tap
+const dragScroll = el => {
+  if (!el) return;
+  let x0 = 0, s0 = 0, down = false, moved = false;
+  el.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'mouse' || ev.button) return; down = true; moved = false; x0 = ev.clientX; s0 = el.scrollLeft; });
+  el.addEventListener('pointermove', ev => { if (!down) return; const dx = ev.clientX - x0; if (!moved && Math.abs(dx) > 5) { moved = true; el.classList.add('dragging'); try { el.setPointerCapture(ev.pointerId); } catch (_) {} } if (moved) { el.scrollLeft = s0 - dx; ev.preventDefault(); } });
+  const end = () => { down = false; el.classList.remove('dragging'); setTimeout(() => { moved = false; }, 0); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  el.addEventListener('click', ev => { if (moved) { ev.preventDefault(); ev.stopPropagation(); } }, true);
+  el.addEventListener('dragstart', ev => ev.preventDefault());
+};
+dragScroll($('tabs'));
 $('tabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; goView(b.dataset.c); });
 $('tabs').addEventListener('keydown', ev => {
   if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
