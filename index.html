@@ -692,7 +692,7 @@ const hue = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) 
 function thumb(key, cat, big, noimg) {
   const v = V[key];
   if (v && v.th) return `<span class="th"><img src="thumbs/${esc(v.yt)}.jpg" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async"></span>`;
-  if (EXT && v && v.yt && !noimg) return `<span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/${big ? 'hqdefault' : 'mqdefault'}.jpg" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async" data-k="${esc(key)}" data-c="${esc(cat)}" data-big="${big ? 1 : ''}"></span>`;
+  if (EXT && v && v.yt && !noimg) return `<span class="th"><img src="https://i.ytimg.com/vi/${encodeURIComponent(v.yt)}/${big ? 'maxresdefault' : 'hqdefault'}.jpg" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async" data-k="${esc(key)}" data-c="${esc(cat)}" data-big="${big ? 1 : ''}"></span>`;
   if (EXT && v && v.nc && !noimg && ncThumb(v)) return `<span class="th nct"><img src="${esc(ncThumb(v))}" alt="" loading="${big ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" data-k="${esc(key)}" data-c="${esc(cat)}" data-big="${big ? 1 : ''}"><u>니코니코</u></span>`;
   const c = COL[cat] || COL.jpop, h = hue(key || 'x');
   const g = `linear-gradient(135deg, ${c} 0%, hsl(${h} 70% 42%) 100%)`;
@@ -911,12 +911,18 @@ function renderSubs(q) {
     : '<p class="empty"><b>찾는 채널이 없어요</b>검색어를 바꿔 보세요.</p>';
 }
 const SYN = {cat: 'total', period: 'all', hidden: []};
+let ygen = 'all';
+const YGEN = [['all', '전체'], ['jpop', 'J-pop'], ['vocaloid', '보컬로이드'], ['anime', '애니 OST'], ['utaite', '우타이테'], ['vtuber', '버튜버'], ['drama', '드라마·영화 OST']];
 function renderYear(q) {
   $('ttl').textContent = `${yr}년 그때 그 노래`;
   $('sub').textContent = `공식 영상이 ${yr}년에 유튜브에 올라온 곡을 지금까지 쌓인 조회수로 줄 세웠어요. 커버곡은 빼고 원곡만 담았어요. 옛날 곡도 공식 영상이 늦게 올라왔으면 그해에 들어가요.`;
   $('per').innerHTML = YEARS.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === yr}">${y}</button>`).join('');
   { const p = $('per'), b = p.querySelector('[aria-pressed=true]'); if (b) p.scrollLeft = b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2; }
-  const all = yearKeys(yr), list = all.filter(k => match(V[k], q)).slice(0, q ? 100 : 30);
+  const yall = yearKeys(yr), have = new Set(yall.map(k => V[k].cat));
+  if (ygen !== 'all' && !have.has(ygen)) ygen = 'all';
+  $('chips').setAttribute('aria-label', '장르');
+  $('chips').innerHTML = YGEN.filter(g => g[0] === 'all' || have.has(g[0])).map(g => `<button type="button" data-g="${g[0]}" aria-pressed="${ygen === g[0]}">${g[1]}</button>`).join('');
+  const all = ygen === 'all' ? yall : yall.filter(k => V[k].cat === ygen), list = all.filter(k => match(V[k], q)).slice(0, q ? 100 : 30);
   const es = list.map((k, i) => ({rank: q ? all.indexOf(k) + 1 : i + 1, key: k}));
   $('out').innerHTML = es.length ? plBar(list) + `<p class="ynote">${q ? `${yr}년 곡 가운데 '${esc(q)}' 검색 결과예요.` : `TOP 10은 크게, 11~30위는 짧게 보여 드려요.`}</p><ol class="list">${es.map((e, i) => row(e, SYN, i >= 10 || !!q)).join('')}</ol>` : `<p class="empty"><b>${yr}년 곡 가운데 찾는 곡이 없어요</b>검색어를 바꾸거나 다른 해를 골라 보세요.</p>`;
 }
@@ -973,7 +979,7 @@ function render() {
   $('krWrap').hidden = isSubs || isNewTab || special;
   $('sort').hidden = isSubs || special;
   $('ctl').hidden = cat === 'live';
-  if (special) { $('chips').innerHTML = ''; return cat === 'year' ? renderYear(q) : cat === 'live' ? renderLive() : renderFav(q); }
+  if (special) { $('chips').innerHTML = ''; $('chips').setAttribute('aria-label', '채널 종류'); return cat === 'year' ? renderYear(q) : cat === 'live' ? renderLive() : renderFav(q); }
   if (isSubs) {
     $('ttl').textContent = '음악 유튜브 채널 구독자 순위';
     $('sub').textContent = '일본 음악 채널을 기업과 개인으로 나눴습니다. 개인은 가수·밴드 같은 아티스트, 커버로 활동하는 우타이테, 보컬로이드 곡을 만드는 보카로P, 노래하는 버튜버로 다시 나눴어요. 숫자는 achikochi·ranking.net·Social Blade·HypeAuditor·StarNgage·User Local 버튜버 순위 집계(2026년 12월 13~17일)예요.';
@@ -1072,7 +1078,7 @@ $('menuDlg').addEventListener('click', ev => { if (ev.target.id === 'menuDlg') {
 const toTop = $('toTop');
 addEventListener('scroll', () => { toTop.hidden = scrollY < 1200; }, {passive: true});
 toTop.addEventListener('click', () => { toList(true); });
-$('chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.f) subf = b.dataset.f; render(); });
+$('chips').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.f) subf = b.dataset.f; if (b.dataset.g) ygen = b.dataset.g; render(); });
 $('out').addEventListener('click', ev => { if (ev.target.id === 'chmore') { const y = scrollY; chShown += 100; render(); scrollTo(0, y); const r = $('out').querySelectorAll('ol.list > li')[chShown - 100]; if (r) { const a = r.querySelector('.nm a'); if (a) a.focus({preventScroll: true}); } return; } if (ev.target.id === 'more') { const y = scrollY; shown += PAGE; render(); scrollTo(0, y); const r = $('out').querySelectorAll('ol.list > li')[shown - PAGE]; if (r) { const a = r.querySelector('.tt a'); if (a) a.focus({preventScroll: true}); } } });
 $('q').addEventListener('input', render);
 $('sort').addEventListener('change', render);
@@ -1152,11 +1158,19 @@ $('cardDlg').addEventListener('click', ev => { if (ev.target === $('cardDlg')) $
 addEventListener('hashchange', () => { readHash(); render(); });
 if (!EXT) document.getElementById('appmode').hidden = true; if (!EXT) document.getElementById('adtip').hidden = true;
 if (EXT) {
+  // sharp thumbnails: a missing maxres/sd image comes back as a 120px placeholder, so step down
+  const STEP = {maxresdefault: 'sddefault', sddefault: 'hqdefault'};
+  document.addEventListener('load', ev => {
+    const im = ev.target; if (im.tagName !== 'IMG' || !im.dataset.k) return;
+    const m = im.src.match(/\/(maxresdefault|sddefault)\.jpg$/);
+    if (m && im.naturalWidth && im.naturalWidth <= 120) im.src = im.src.replace(m[1] + '.jpg', STEP[m[1]] + '.jpg');
+  }, true);
   // broken thumbnail -> colour card
   document.addEventListener('error', ev => {
     const im = ev.target;
     if (im.tagName === 'IMG' && im.classList.contains('avi')) { const s = document.createElement('span'); s.className = 'av'; s.setAttribute('aria-hidden', 'true'); s.textContent = im.dataset.l || ''; im.replaceWith(s); return; }
     if (im.tagName !== 'IMG' || !im.dataset.k || im.dataset.done) return;
+    { const m = im.src.match(/\/(maxresdefault|sddefault)\.jpg$/); if (m) { im.src = im.src.replace(m[1] + '.jpg', STEP[m[1]] + '.jpg'); return; } }
     im.dataset.done = 1;
     const tmp = document.createElement('div');
     tmp.innerHTML = thumb(im.dataset.k, im.dataset.c, !!im.dataset.big, true);
