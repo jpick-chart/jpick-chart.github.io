@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko" data-theme="light" class="v2" data-logo="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>제이픽 J-Pick · J-pop·보카로 인기 차트</title>
-<meta name="claude:search" content="일본 J-pop, 보컬로이드, 애니메이션 OST, 우타이테·버튜버와 드라마·영화 OST 인기곡 8,000곡 넘게를 유튜브 조회수로 통합·일간·주간·월간·연간·역대 순위로 보여 주는 음악 차트입니다. 영어 제목은 그대로, 일본어 제목은 팬들이 흔히 부르는 한국어 이름으로 적고 원래 표기를 함께 보여 줍니다. 조회수가 급증한 곡의 HOT 표시와 유튜브 채널 구독자 순위가 있고, YouTube 앱으로 바로 여는 재생 모드가 있습니다.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Cdefs%3E%3ClinearGradient id="g" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="%237fd3ff"/%3E%3Cstop offset=".6" stop-color="%233f97ec"/%3E%3Cstop offset="1" stop-color="%237b6cf0"/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width="40" height="40" rx="11" fill="url(%23g)"/%3E%3Cg transform="rotate(30 20 21)"%3E%3Crect x="12.8" y="1.5" width="14.4" height="25" rx="7.2" fill="%23fff" opacity=".2"/%3E%3Crect x="16.4" y="3.5" width="7.2" height="21" rx="3.6" fill="%23fff"/%3E%3Crect x="16.8" y="24" width="6.4" height="12" rx="2.2" fill="%2316305f"/%3E%3Ccircle cx="20" cy="28.5" r="1.3" fill="%237fd3ff"/%3E%3C/g%3E%3Cpath d="M9 6Q9.72 9.28 13 10Q9.72 10.72 9 14Q8.28 10.72 5 10Q8.28 9.28 9 6Z" fill="%23fff"/%3E%3Cpath d="M32.5 28.6Q32.932 30.568 34.9 31Q32.932 31.432 32.5 33.4Q32.068 31.432 30.1 31Q32.068 30.568 32.5 28.6Z" fill="%23fff"/%3E%3C/svg%3E">
+<meta name="claude:search" content="일본 J-pop, 보컬로이드, 애니메이션 OST, 우타이테·버튜버와 드라마·영화 OST 인기곡 9천여 곡을 유튜브 조회수로 통합·일간·주간·월간·연간·역대 순위로 보여 주는 음악 차트입니다. 영어 제목은 그대로, 일본어 제목은 팬들이 흔히 부르는 한국어 이름으로 적고 원래 표기를 함께 보여 줍니다. 조회수가 급증한 곡의 HOT 표시와 유튜브 채널 구독자 순위가 있고, YouTube 앱으로 바로 여는 재생 모드가 있습니다.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181d'/%3E%3Ctext x='12' y='17' font-size='14' font-weight='800' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3EJ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -60,9 +60,8 @@ header.band{padding-bottom:20px}
 .tile .th{aspect-ratio:16/9;border-radius:10px}
 .tile span{display:block;font-size:14px;font-weight:700;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile small{display:block;font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(prefers-reduced-motion:no-preference){.strip.run .track{animation:roll 70s linear infinite}.strip.run:hover .track,.strip.run:focus-within .track{animation-play-state:paused}}
-@keyframes roll{to{transform:translateX(-50%)}}
-.strip:not(.run){overflow-x:auto}
+.strip{overflow-x:auto!important;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}.strip::-webkit-scrollbar{display:none}
+.strip.dragging{cursor:grabbing;user-select:none}.strip.dragging a{pointer-events:none}
 /* thumbnail + placeholder */
 .th{position:relative;display:block;overflow:hidden;background:var(--g);border-radius:8px}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -529,6 +528,90 @@ li.row.playing{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,va
 .ipl.dock .pln{display:none}
 @media(min-width:900px){li.iplrow .ipl{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);grid-template-rows:auto 1fr}li.iplrow .iplbox{grid-row:1/3}li.iplrow .iplbar{grid-column:2;align-self:end;padding:16px 16px 8px}li.iplrow .pln{grid-column:2;align-self:start;padding:4px 16px 16px}li.iplrow .iplmeta{flex-basis:100%}}
 @media(max-width:600px){.ipl.dock{right:8px;left:8px;bottom:8px;width:auto}.iplbtn{width:100%;display:grid;grid-template-columns:1fr 1fr}.iplbtn>*,.iplbtn #plc{justify-content:center;padding:0 8px}.iplmeta .plt{font-size:16px}}
+/* v2: calm, convenience-first look (html.v2) */
+html.v2{--bg:light-dark(#f7f8fa,#0e0f12);--card:light-dark(#ffffff,#17181d);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#5d6470,#a2a8b3);--line:light-dark(#e6e8ec,#262830);--soft:light-dark(#eef1f5,#1d1f25);--sky:light-dark(#1f7fd1,#7cc4ff);--skybg:var(--bg);--hot:light-dark(#e0352b,#ff6b5e)}
+html.v2 body{font-family:Pretendard Variable,Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.005em}
+html.v2 header,html.v2 .strip{background:var(--bg)!important}
+html.v2 header.band{padding-top:10px;padding-bottom:14px}
+html.v2 .top{margin-bottom:14px;min-height:44px}
+html.v2 .logo{font-size:18px;gap:8px;font-weight:700;color:var(--ink)}
+html.v2 .logo>svg{display:none}
+html.v2 .brand{font-size:19px!important;font-weight:800;letter-spacing:-.03em;background:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+.lg,.bk{display:none}
+html.v2[data-logo=a] .lg-a,html.v2[data-logo=b] .lg-b{display:inline-flex}
+html.v2 .lg svg{width:22px;height:22px;color:var(--ink)}
+html.v2[data-logo=c] .bk{display:inline;font-size:12px;font-weight:600;color:var(--mute);margin-left:2px;letter-spacing:0}
+html.v2 .tr{gap:6px}
+html.v2 .tr .thm{min-height:36px;padding:0 12px;font-size:13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+html.v2 .proto{background:none;color:var(--mute);font-weight:500;font-size:12.5px;padding:0 4px}
+html.v2 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(16px,3vw,36px);align-items:center}
+html.v2 .hero h1{font-size:clamp(22px,2.7vw,32px);line-height:1.25;letter-spacing:-.03em;font-weight:800}
+html.v2 .hero p{font-size:15px;line-height:1.6;color:var(--mute);margin-top:10px}
+html.v2 .figs{gap:8px;margin-top:16px}
+html.v2 .figs>div{padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+html.v2 .figs b{white-space:nowrap;font-size:19px!important;font-weight:800;color:var(--ink);-webkit-text-fill-color:var(--ink)}
+html.v2 .figs span{font-size:12px}
+html.v2 .feat{width:100%;max-width:500px;justify-self:end}
+html.v2 .slides{border-radius:14px}
+html.v2 .slide .st{font-size:clamp(17px,2vw,24px)}
+html.v2 .strip{padding:2px 0 14px;border-bottom:1px solid var(--line)}
+html.v2 .tile{width:136px}
+html.v2 .tile span{font-size:13px}
+html.v2 nav.tabs{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+html.v2 nav button{font-size:15px;font-weight:600;color:var(--mute)}
+html.v2 nav button[aria-selected=true]{color:var(--ink)!important;border-bottom-color:var(--ink)}
+html.v2 main.band{padding-top:22px}
+html.v2 .head h2{font-size:clamp(20px,2.4vw,24px);font-weight:800;letter-spacing:-.03em}
+html.v2 .head p,html.v2 #sub{font-size:13.5px;color:var(--mute);line-height:1.55;margin-top:6px;max-width:64em}
+html.v2 .per{margin-top:14px;background:var(--soft);border-radius:10px;padding:3px;display:inline-flex;gap:2px}
+html.v2 .per button{min-height:38px;font-size:14px}
+html.v2 .per button[aria-pressed=true]{color:var(--ink)!important;background:var(--card)}
+html.v2 .ctl{margin-top:12px;gap:8px;flex-wrap:wrap!important}
+html.v2 .ctl input[type=search]{min-height:44px;font-size:16px;background:var(--card)!important;border:1px solid var(--line)!important;flex:1 1 280px}
+html.v2 .ctl select{min-height:44px;background:var(--card)!important;border:1px solid var(--line)!important}
+html.v2 .ctl label.chk{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:13.5px;color:var(--ink);cursor:pointer}
+html.v2 .ctl label.chk:has(input:checked){border-color:var(--ink);font-weight:700}
+html.v2 .ctl input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink)}
+html.v2 details.rule{margin-top:8px;font-size:13px}
+html.v2 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 0;overflow:hidden}
+html.v2 .row{border-bottom:1px solid var(--line)!important;background:none!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+html.v2 .row:last-child{border-bottom:0!important}
+@media(min-width:861px){html.v2 .row{grid-template-columns:2.4em 2.2em 160px minmax(0,1fr) 7.5em!important;padding:12px 16px!important}html.v2 .row.c{grid-template-columns:2.4em 2.2em 112px minmax(0,1fr) 7.5em!important}}
+html.v2 .row:hover{background:var(--soft)!important}
+html.v2 .rk{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
+html.v2 .row:nth-child(-n+3) .rk{color:var(--sky)}
+html.v2 .tt{font-weight:700;letter-spacing:-.02em}
+html.v2 .row .in{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;color:var(--mute);line-height:1.55;margin:4px 0 0}
+html.v2 .nums b{font-variant-numeric:tabular-nums}
+html.v2 .hot{background:var(--hot)!important;color:#fff!important}
+html.v2 .plbar .playall,html.v2 .favbar .mk,html.v2 .cdb.pri{background:var(--ink)!important;color:var(--bg)!important}
+html.v2 footer{font-size:14px}
+@media(max-width:600px){
+ html.v2 .top{margin-bottom:10px}
+ html.v2 .tr .thm{padding:0 10px;font-size:12.5px}
+ html.v2 .hero{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+ html.v2 .hero h1{font-size:19px}
+ html.v2 .hero h1 br{display:none}
+ html.v2 .figs{display:none!important}
+ html.v2 .feat{max-width:none}
+ html.v2 .hero p{display:none}
+ html.v2 .figs{margin-top:10px}
+ html.v2 .figs>div{padding:6px 8px}
+ html.v2 .figs b{font-size:16px!important}
+ html.v2 .tile{width:116px}
+ html.v2 .per{display:flex}
+ html.v2 .list{border-radius:12px}
+ html.v2 .row .in{-webkit-line-clamp:2;font-size:13px}
+ html.v2 .ctl label.chk{font-size:13px;padding:0 10px}
+}
+@media(min-width:601px) and (max-width:860px){html.v2 .hero{grid-template-columns:minmax(0,1fr)!important}html.v2 .feat{justify-self:start;max-width:560px}}
+/* preview panel */
+#pv{position:fixed;left:12px;bottom:12px;max-width:min(330px,calc(100% - 24px));z-index:60;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;font-size:13px;display:grid;gap:6px;max-width:calc(100% - 24px)}
+#pv b{font-size:12px;color:var(--mute);font-weight:600}
+#pv.min>:not(.tg){display:none}#pv .tg{justify-self:end;min-height:30px!important;padding:0 10px!important;font-size:12px!important}
+#pv .r{display:flex;gap:6px;flex-wrap:wrap}
+#pv button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px;cursor:pointer}
+#pv button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 </head>
 <body data-cat="jpop">
@@ -536,12 +619,12 @@ li.row.playing{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,va
 <header class="band">
  <div class="wrap">
   <div class="top">
-   <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="ocpl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset=".6" stop-color="#3f97ec"/><stop offset="1" stop-color="#7b6cf0"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#ocpl)"/><g transform="rotate(30 20 21)"><rect x="12.8" y="1.5" width="14.4" height="25" rx="7.2" fill="#fff" opacity=".2"/><rect x="16.4" y="3.5" width="7.2" height="21" rx="3.6" fill="#fff"/><rect x="16.8" y="24" width="6.4" height="12" rx="2.2" fill="#16305f"/><circle cx="20" cy="28.5" r="1.3" fill="#7fd3ff"/></g><path d="M9 6Q9.72 9.28 13 10Q9.72 10.72 9 14Q8.28 10.72 5 10Q8.28 9.28 9 6Z" fill="#fff"/><path d="M32.5 28.6Q32.932 30.568 34.9 31Q32.932 31.432 32.5 33.4Q32.068 31.432 30.1 31Q32.068 30.568 32.5 28.6Z" fill="#fff"/></svg><span class="brand">제이픽</span></div>
+   <div class="logo"><span class="brand">제이픽</span><small class="bk">J-Pick</small></div>
    <div class="tr"><button type="button" id="theme" class="thm">밝은 화면</button><button type="button" id="appmode" class="thm" aria-pressed="false">재생: 사이트 안</button><span class="proto"><span id="checked"></span> 업데이트</span></div>
   </div>
   <div class="hero">
    <div>
-    <h1 id="h1">지금 일본에서 뜨는 노래,<br>순위로 한눈에</h1>
+    <h1 id="h1">지금 일본에서 뜨는 노래,<br> 순위로 한눈에</h1>
     <p>J-pop, 보컬로이드, 애니 OST, 우타이테, 버튜버 노래 <b id="nsongs"></b>을 유튜브 조회수로 줄 세웠어요. 오늘 뜨는 곡부터 오래 사랑받은 명곡까지 같이 볼 수 있어요.</p>
     <div class="figs" id="figs"></div>
    </div>
@@ -1057,6 +1140,34 @@ const dragScroll = el => {
   el.addEventListener('dragstart', ev => ev.preventDefault());
 };
 dragScroll($('tabs'));
+// 추천곡 아래 곡 줄: 저절로 천천히 흐르고, 손가락으로 밀거나 마우스로 끌어 넘길 수 있어요
+{
+  const sp = $('strip'), tr = $('track');
+  dragScroll(sp);
+  const still = !window.requestAnimationFrame || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let pos = 0, last = 0, wait = 0, seen = true, hover = false, down = false;
+  const half = () => tr.scrollWidth / 2;
+  const nudge = ms => { wait = Math.max(wait, performance.now() + ms); };
+  sp.addEventListener('scroll', () => { const h = half(); if (h > 0 && sp.scrollLeft >= h) sp.scrollLeft -= h; else if (h > 0 && sp.scrollLeft <= 0 && pos > 1) sp.scrollLeft += h; if (Math.abs(sp.scrollLeft - pos) > 2) pos = sp.scrollLeft; }, {passive: true});
+  sp.addEventListener('mouseenter', () => { hover = true; });
+  sp.addEventListener('mouseleave', () => { hover = false; nudge(800); });
+  sp.addEventListener('pointerdown', () => { down = true; });
+  window.addEventListener('pointerup', () => { if (down) { down = false; nudge(2500); } });
+  sp.addEventListener('touchstart', () => { down = true; }, {passive: true});
+  sp.addEventListener('touchend', () => { down = false; nudge(2500); }, {passive: true});
+  sp.addEventListener('wheel', () => nudge(2500), {passive: true});
+  sp.addEventListener('focusin', () => { hover = true; });
+  sp.addEventListener('focusout', () => { hover = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; }).observe(sp);
+  const step = t => {
+    const dt = last ? Math.min(t - last, 100) : 0; last = t;
+    if (!still && seen && !hover && !down && !document.hidden && t > wait && sp.scrollWidth > sp.clientWidth) {
+      pos += dt * 0.05; const h = half(); if (h > 0 && pos >= h) pos -= h; sp.scrollLeft = pos;
+    }
+    requestAnimationFrame(step);
+  };
+  if (!still) requestAnimationFrame(step);
+}
 $('tabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; goView(b.dataset.c); });
 $('tabs').addEventListener('keydown', ev => {
   if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
